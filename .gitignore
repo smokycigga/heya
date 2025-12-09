@@ -43,18 +43,10 @@ next-env.d.ts
 # clerk configuration (can include secrets)
 /.clerk/
 
-# database files
-*.db
-*.db-shm
-*.db-wal
-*.sqlite
-*.sqlite3
-
 # Python cache
 __pycache__/
 *.pyc
 *.pyo
 
-# Large data files
+# Large data files (not needed for runtime)
 *.parquet
-*.csv
