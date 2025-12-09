@@ -1,0 +1,887 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* --- NEW THEME VARIABLES (INTEGRATED) --- */
+:root {
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #22c55e;
+  --primary-foreground: #ffffff;
+  --secondary: #3b82f6;
+  --secondary-foreground: #ffffff;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --accent: #4ade80;
+  --accent-foreground: #000000;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: rgba(0, 0, 0, 0.12);
+  --input: rgba(0, 0, 0, 0.12);
+  --ring: #22c55e;
+  --chart-1: #22c55e;
+  --chart-2: #3b82f6;
+  --chart-3: #f59e0b;
+  --chart-4: #ef4444;
+  --chart-5: #8b5cf6;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0f172a;
+  --sidebar-primary: #22c55e;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #4ade80;
+  --sidebar-accent-foreground: #000000;
+  --sidebar-border: rgba(0, 0, 0, 0.12);
+  --sidebar-ring: #22c55e;
+  --font-sans: DM Sans, sans-serif;
+  --font-serif: Lora, serif;
+  --font-mono: IBM Plex Mono, monospace;
+  --radius: 0.5rem;
+  --shadow-2xs: 0px 4px 8px -1px hsl(0 0% 0% / 0.05);
+  --shadow-xs: 0px 4px 8px -1px hsl(0 0% 0% / 0.05);
+  --shadow-sm: 0px 4px 8px -1px hsl(0 0% 0% / 0.10), 0px 1px 2px -2px hsl(0 0% 0% / 0.10);
+  --shadow: 0px 4px 8px -1px hsl(0 0% 0% / 0.10), 0px 1px 2px -2px hsl(0 0% 0% / 0.10);
+  --shadow-md: 0px 4px 8px -1px hsl(0 0% 0% / 0.10), 0px 2px 4px -2px hsl(0 0% 0% / 0.10);
+  --shadow-lg: 0px 4px 8px -1px hsl(0 0% 0% / 0.10), 0px 4px 6px -2px hsl(0 0% 0% / 0.10);
+  --shadow-xl: 0px 4px 8px -1px hsl(0 0% 0% / 0.10), 0px 8px 10px -2px hsl(0 0% 0% / 0.10);
+  --shadow-2xl: 0px 4px 8px -1px hsl(0 0% 0% / 0.25);
+  --tracking-normal: 0em;
+  --spacing: 0.25rem;
+}
+
+/* 🎨 Material-UI Consistent Dark Theme */
+.dark {
+  --background: #0a0a0a;
+  --foreground: #ffffff;
+  --card: #1a1a1a;
+  --card-foreground: #ffffff;
+  --popover: #1a1a1a;
+  --popover-foreground: #ffffff;
+  --primary: #22c55e;
+  --primary-foreground: #ffffff;
+  --secondary: #3b82f6;
+  --secondary-foreground: #ffffff;
+  --muted: #262626;
+  --muted-foreground: #a1a1aa;
+  --accent: #4ade80;
+  --accent-foreground: #000000;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: rgba(255, 255, 255, 0.12);
+  --input: rgba(255, 255, 255, 0.12);
+  --ring: #22c55e;
+  --chart-1: #22c55e;
+  --chart-2: #3b82f6;
+  --chart-3: #f59e0b;
+  --chart-4: #ef4444;
+  --chart-5: #8b5cf6;
+  --sidebar: #1a1a1a;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #22c55e;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #4ade80;
+  --sidebar-accent-foreground: #000000;
+  --sidebar-border: rgba(255, 255, 255, 0.12);
+  --sidebar-ring: #22c55e;
+  --font-sans: DM Sans, sans-serif;
+  --font-serif: Lora, serif;
+  --font-mono: IBM Plex Mono, monospace;
+  --radius: 0.5rem;
+  --shadow-2xs: 0px 4px 8px -1px hsl(0 0% 0% / 0.4);
+  --shadow-xs: 0px 4px 8px -1px hsl(0 0% 0% / 0.4);
+  --shadow-sm: 0px 4px 8px -1px hsl(0 0% 0% / 0.5), 0px 1px 2px -2px hsl(0 0% 0% / 0.5);
+  --shadow: 0px 4px 8px -1px hsl(0 0% 0% / 0.5), 0px 1px 2px -2px hsl(0 0% 0% / 0.5);
+  --shadow-md: 0px 4px 8px -1px hsl(0 0% 0% / 0.5), 0px 2px 4px -2px hsl(0 0% 0% / 0.5);
+  --shadow-lg: 0px 4px 8px -1px hsl(0 0% 0% / 0.5), 0px 4px 6px -2px hsl(0 0% 0% / 0.5);
+  --shadow-xl: 0px 4px 8px -1px hsl(0 0% 0% / 0.5), 0px 8px 10px -2px hsl(0 0% 0% / 0.5);
+  --shadow-2xl: 0px 4px 8px -1px hsl(0 0% 0% / 0.7);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-serif: var(--font-serif);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --shadow-2xs: var(--shadow-2xs);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow: var(--shadow);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+  --shadow-2xl: var(--shadow-2xl);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    transition: border-color 0.2s ease, outline-color 0.2s ease;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    letter-spacing: var(--tracking-normal);
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+}
+
+body {
+  font-family: 'Roboto', sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+/* Smooth theme transitions */
+html {
+  transition: background-color 0.3s ease;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+html:not(.dark) {
+  color-scheme: light;
+}
+
+
+/* Custom slider styles */
+.question-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 4px;
+  outline: none;
+  opacity: 0.8;
+  transition: opacity 0.2s;
+}
+
+.question-slider:hover {
+  opacity: 1;
+}
+
+.question-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #059669;
+  cursor: pointer;
+  border: 2px solid white;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.question-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #059669;
+  cursor: pointer;
+  border: 2px solid white;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.question-slider::-moz-range-track {
+  height: 8px;
+  border-radius: 4px;
+}
+
+/* KaTeX inline math rendering fixes */
+.katex {
+  display: inline !important;
+  vertical-align: baseline !important;
+  line-height: inherit !important;
+}
+
+.katex-display {
+  display: block !important;
+  text-align: center !important;
+  margin: 0.5em 0 !important;
+}
+
+/* Ensure inline math doesn't break to new lines */
+.katex .base {
+  display: inline !important;
+  white-space: nowrap !important;
+}
+
+/* Fix for specific math symbols that might cause line breaks */
+.katex .mord,
+.katex .mrel,
+.katex .mbin,
+.katex .mop,
+.katex .mopen,
+.katex .mclose,
+.katex .mpunct {
+  display: inline !important;
+}
+
+/* Prevent math content from creating line breaks */
+span[style*="display: inline"] .katex {
+  white-space: nowrap !important;
+}
+
+/* Remove excessive spacing around math elements */
+.katex+.katex {
+  margin-left: 0 !important;
+}
+
+/* Ensure text flows naturally with math */
+span[dangerouslySetInnerHTML] {
+  display: inline !important;
+  white-space: normal !important;
+}
+
+/* Prevent line breaks in math-heavy content */
+.katex-html {
+  white-space: nowrap !important;
+}
+
+/* Fix spacing issues in question text */
+.question-content {
+  line-height: 1.6 !important;
+  white-space: normal !important;
+}
+
+.question-content * {
+  line-height: inherit !important;
+}
+
+/* Optimized KaTeX rendering for inline math */
+.katex {
+  display: inline !important;
+  vertical-align: baseline !important;
+  font-size: inherit !important;
+  line-height: inherit !important;
+}
+
+.katex-display {
+  display: inline !important;
+  text-align: left !important;
+  margin: 0 !important;
+  vertical-align: baseline !important;
+}
+
+/* Ensure images in questions render properly */
+.question-image {
+  max-width: 100%;
+  height: auto;
+  display: inline-block;
+  margin: 5px;
+  border-radius: 4px;
+}
+
+/* Remove extra spacing between math elements */
+.katex+.katex {
+  margin-left: 0 !important;
+}
+
+/* Ensure text flows naturally with math */
+.katex .base {
+  display: inline !important;
+}
+
+/* Fix for specific math symbols */
+.katex .mord,
+.katex .mrel,
+.katex .mbin,
+.katex .mop {
+  display: inline !important;
+}
+
+/* ApexCharts Dark Mode Compatibility */
+.apexcharts-canvas {
+  background: transparent !important;
+}
+
+.apexcharts-text {
+  fill: hsl(var(--foreground)) !important;
+}
+
+.apexcharts-gridline {
+  stroke: hsl(var(--border)) !important;
+  stroke-opacity: 0.3 !important;
+}
+
+.apexcharts-xaxis-label,
+.apexcharts-yaxis-label {
+  fill: hsl(var(--foreground)) !important;
+}
+
+.apexcharts-tooltip {
+  background: hsl(var(--card)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+  color: hsl(var(--card-foreground)) !important;
+}
+
+.apexcharts-tooltip-title {
+  background: hsl(var(--muted)) !important;
+  border-bottom: 1px solid hsl(var(--border)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+/* Chart spacing improvements */
+.apexcharts-bar-series .apexcharts-series {
+  transform-origin: center;
+}
+
+/* Ensure proper spacing between bars */
+.apexcharts-bar-area {
+  margin: 0 8px;
+}
+
+/* Better bar spacing and positioning */
+.apexcharts-series[seriesName="Questions"] .apexcharts-bar-area {
+  margin: 0 12px;
+}
+
+/* Dark mode specific chart adjustments */
+.dark .apexcharts-canvas {
+  filter: brightness(1.1);
+}
+
+.dark .apexcharts-datalabel {
+  fill: hsl(var(--foreground)) !important;
+}
+
+/* Recharts dark theme compatibility */
+.dark .recharts-cartesian-grid-horizontal line,
+.dark .recharts-cartesian-grid-vertical line {
+  stroke: rgba(255, 255, 255, 0.1) !important;
+}
+
+.dark .recharts-text {
+  fill: rgba(255, 255, 255, 0.7) !important;
+}
+
+.dark .recharts-tooltip-wrapper {
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+}
+
+/* Material-UI dark theme enhancements */
+.dark .MuiCard-root {
+  background-color: #1a1a1a !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  transition: all 0.3s ease !important;
+}
+
+.dark .MuiPaper-root {
+  background-color: #1a1a1a !important;
+  background-image: none !important;
+  transition: background-color 0.3s ease !important;
+}
+
+.dark .MuiLinearProgress-root {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.dark .MuiSkeleton-root {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.dark .MuiAvatar-root {
+  transition: all 0.2s ease !important;
+}
+
+.dark .MuiButton-root {
+  transition: all 0.2s ease !important;
+}
+
+.dark .MuiChip-root {
+  transition: all 0.2s ease !important;
+}
+
+/* Light theme enhancements */
+.MuiCard-root {
+  transition: all 0.3s ease !important;
+}
+
+.MuiPaper-root {
+  transition: background-color 0.3s ease !important;
+}
+
+.MuiAvatar-root {
+  transition: all 0.2s ease !important;
+}
+
+.MuiButton-root {
+  transition: all 0.2s ease !important;
+}
+
+.MuiChip-root {
+  transition: all 0.2s ease !important;
+}
+
+/* Test Analytics Section Enhancements */
+.analytics-card {
+  transition: all 0.3s ease;
+}
+
+.analytics-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+.dark .analytics-card:hover {
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+/* Performance metric cards */
+.metric-card {
+  background: linear-gradient(135deg, hsl(var(--card)) 0%, hsl(var(--muted)/0.3) 100%);
+  transition: all 0.3s ease;
+}
+
+.metric-card:hover {
+  transform: scale(1.02);
+}
+
+/* Chart containers */
+.chart-container {
+  position: relative;
+  overflow: hidden;
+}
+
+.chart-container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(45deg, transparent 49%, hsl(var(--border)/0.1) 50%, transparent 51%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Prevent label clipping */
+.apexcharts-xaxis-label {
+  dominant-baseline: hanging !important;
+  text-anchor: middle !important;
+}
+
+.apexcharts-canvas svg {
+  overflow: visible !important;
+}
+
+/* Ensure labels have enough space */
+.apexcharts-xaxis .apexcharts-xaxis-texts-g {
+  transform: translateY(10px) !important;
+}
+
+/* Prevent label overlap by ensuring proper spacing */
+.apexcharts-xaxis-label {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  text-anchor: middle !important;
+  dominant-baseline: hanging !important;
+}
+
+/* Add spacing between x-axis labels */
+.apexcharts-xaxis .apexcharts-xaxis-texts-g .apexcharts-text {
+  margin: 0 8px !important;
+}
+
+/* Animat
+ion delay utilities for countdown */
+.animation-delay-1000 {
+  animation-delay: 1s;
+}
+
+.animation-delay-2000 {
+  animation-delay: 2s;
+}
+
+/* Countdown specific animations */
+@keyframes countdownPulse {
+
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  50% {
+    transform: scale(1.1);
+    opacity: 0.8;
+  }
+}
+
+.countdown-pulse {
+  animation: countdownPulse 1s ease-in-out;
+}
+
+/* Enhanced card hover effects for exam selection */
+.exam-card {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+.exam-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+  transition: left 0.5s ease;
+}
+
+.exam-card:hover::before {
+  left: 100%;
+}
+
+.exam-card:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.dark .exam-card:hover {
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+}
+
+.exam-card.selected {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(34, 197, 94, 0.3);
+  border: 2px solid #22c55e;
+}
+
+.dark .exam-card.selected {
+  box-shadow: 0 4px 20px rgba(34, 197, 94, 0.4);
+}
+
+/* Subject selection cards */
+.subject-card {
+  transition: all 0.3s ease;
+  cursor: pointer;
+  position: relative;
+}
+
+.subject-card:hover {
+  transform: translateY(-2px);
+}
+
+.subject-card.selected {
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.1) 0%, rgba(34, 197, 94, 0.05) 100%);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+/* Dark theme subject card fixes */
+.dark .subject-card.selected {
+  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%) !important;
+  color: white !important;
+}
+
+.dark .subject-card:not(.selected) {
+  background: hsl(var(--card)) !important;
+  color: hsl(var(--muted-foreground)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+  opacity: 0.7;
+}
+
+/* Enhanced selection states for better UX */
+.exam-card.selected {
+  box-shadow: 0 8px 32px rgba(34, 197, 94, 0.3) !important;
+  transform: translateY(-2px) !important;
+}
+
+.difficulty-card.selected {
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2) !important;
+  transform: translateY(-2px) !important;
+}
+
+.test-mode-card.selected {
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2) !important;
+  transform: translateY(-2px) !important;
+}
+
+.duration-card.selected {
+  box-shadow: 0 8px 32px rgba(245, 158, 11, 0.3) !important;
+  transform: translateY(-2px) !important;
+}
+
+/* Unselected state styling for better contrast */
+.dark .MuiCard-root:not(.selected) {
+  opacity: 0.8;
+}
+
+.dark .MuiCard-root:not(.selected):hover {
+  opacity: 1;
+}
+
+/* Selected state glow effects */
+.MuiCard-root.selected {
+  position: relative;
+}
+
+.MuiCard-root.selected::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: linear-gradient(45deg, transparent, rgba(34, 197, 94, 0.2), transparent);
+  border-radius: inherit;
+  z-index: -1;
+  animation: glow 2s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+  from {
+    opacity: 0.5;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Difficulty level cards */
+.difficulty-card {
+  transition: all 0.3s ease;
+  cursor: pointer;
+  border: 2px solid transparent;
+}
+
+.difficulty-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.difficulty-card.selected {
+  border-color: #22c55e;
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.1) 0%, rgba(34, 197, 94, 0.05) 100%);
+}
+
+/* Progress indicators */
+.progress-indicator {
+  transition: all 0.3s ease;
+}
+
+.progress-indicator.active {
+  background: linear-gradient(45deg, #22c55e, #4ade80);
+  color: white;
+  box-shadow: 0 2px 8px rgba(34, 197, 94, 0.3);
+}
+
+/* Smooth slider animations */
+.question-slider {
+  transition: all 0.2s ease;
+}
+
+.question-slider:hover {
+  transform: scale(1.02);
+}
+
+/* Enhanced button animations */
+.action-button {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.action-button::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.3s ease, height 0.3s ease;
+}
+
+.action-button:hover::before {
+  width: 300px;
+  height: 300px;
+}
+
+.action-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+}
+
+/* Pie chart enhancements */
+.pie-chart-container {
+  position: relative;
+  overflow: visible;
+}
+
+.pie-chart-container .recharts-pie-sector {
+  transition: all 0.2s ease;
+}
+
+.pie-chart-container .recharts-pie-sector:hover {
+  filter: brightness(1.1);
+  transform: scale(1.05);
+}
+
+/* Test summary cards - ensure colors show in dark mode */
+.dark .MuiCard-root[style*="primary.main"] {
+  background-color: #22c55e !important;
+  color: white !important;
+}
+
+.dark .MuiCard-root[style*="warning.main"] {
+  background-color: #f59e0b !important;
+  color: white !important;
+}
+
+.dark .MuiCard-root[style*="success.main"] {
+  background-color: #22c55e !important;
+  color: white !important;
+}
+
+/* Subject distribution cards in dark mode */
+.dark .subject-distribution-card {
+  background-color: hsl(var(--card)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+  color: hsl(var(--card-foreground)) !important;
+}
+
+/* MathML Styling - Comprehensive Native Support */
+.mathml-content math {
+  display: inline-block;
+  font-family: 'Times New Roman', 'STIX Two Math', 'Cambria Math', serif;
+  font-style: normal;
+  font-size: 1.1em;
+  line-height: normal;
+  word-spacing: normal;
+  direction: ltr;
+}
+
+/* Fix for fractions to ensure they stack vertically */
+.mathml-content mfrac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: -0.5ex;
+  margin: 0 0.2em;
+}
+
+.mathml-content mfrac>* {
+  display: block;
+}
+
+.mathml-content mfrac>*:first-child {
+  border-bottom: 1px solid currentColor;
+  padding: 0 0.1em;
+  margin-bottom: 1px;
+}
+
+/* Matrices */
+.mathml-content mtable {
+  display: inline-table;
+  vertical-align: middle;
+  border-collapse: collapse;
+  margin: 0 0.2em;
+}
+
+.mathml-content mtr {
+  display: table-row;
+}
+
+.mathml-content mtd {
+  display: table-cell;
+  text-align: center;
+  padding: 0.2em 0.4em;
+}
+
+/* Subscripts and Superscripts */
+.mathml-content msub,
+.mathml-content msup,
+.mathml-content msubsup {
+  display: inline-block;
+  vertical-align: baseline;
+}
+
+.mathml-content msup {
+  vertical-align: super;
+  font-size: 0.8em;
+}
+
+.mathml-content msub {
+  vertical-align: sub;
+  font-size: 0.8em;
+}
+
+/* Identifiers */
+.mathml-content mi {
+  font-style: italic;
+  padding-right: 0.05em;
+}
+
+/* Numbers */
+.mathml-content mn {
+  font-family: inherit;
+}
+
+/* Operators */
+.mathml-content mo {
+  margin: 0 0.2em;
+}
+
+/* Roots */
+.mathml-content msqrt {
+  display: inline-block;
+  border-top: 1px solid currentColor;
+  padding-top: 1px;
+  position: relative;
+}
+
+.mathml-content msqrt::before {
+  content: '√';
+  position: absolute;
+  top: -0.8em;
+  left: -0.6em;
+  font-size: 1.2em;
+}
