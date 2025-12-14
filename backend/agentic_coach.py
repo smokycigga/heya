@@ -959,3 +959,66 @@ def generate_coaching_advice_sync(user_stats: dict, recent_performance: dict, we
     return loop.run_until_complete(
         generate_coaching_advice(user_stats, recent_performance, weak_topics, subject)
     )
+
+
+async def generate_questions_for_topic(subject: str, topic: str, num_questions: int = 5) -> list:
+    """
+    Generate NEW questions for a specific topic using the LLM.
+    Returns a list of dicts: [{content, options, correct_answer, difficulty}]
+    """
+    import json
+    import re
+    
+    prompt = f"""You are an expert JEE exam question setter. 
+    Generate {num_questions} NEW, ORIGINAL multiple-choice questions for:
+    Subject: {subject}
+    Topic: {topic}
+    Difficulty: Medium to Hard (JEE Main Level)
+
+    If the question involves geometry, vectors, or circuits, YOU MUST PROVIDE A SIMPLE SVG DIAGRAM CODE in the 'diagram_svg' field.
+    The SVG should be clean, black lines on transparent/white background, size 300x200.
+
+    Return ONLY valid JSON in this format:
+    [
+        {{
+            "content": "Question text here (can include LaTeX $...$)",
+            "options": ["Option A", "Option B", "Option C", "Option D"],
+            "correct_answer": "Option A",
+            "solution": "Step-by-step solution...",
+            "diagram_svg": "<svg ...>...</svg>" (OR null if no diagram needed)
+        }}
+    ]
+    """
+
+    try:
+        async with httpx.AsyncClient(timeout=45.0) as client:
+            response = await client.post(
+                f"{OPENROUTER_BASE_URL}/chat/completions",
+                headers={
+                    "Authorization": f"Bearer {OPENROUTER_API_KEY}",
+                    "HTTP-Referer": "https://exam-generator.app",
+                    "X-Title": "Exam Generator - Content"
+                },
+                json={
+                    "model": MODEL,
+                    "messages": [{"role": "user", "content": prompt}],
+                    "temperature": 0.7
+                }
+            )
+
+            if response.status_code != 200:
+                print(f"Content Gen Error: {response.text}")
+                return []
+
+            result = response.json()
+            content = result['choices'][0]['message']['content']
+            
+            # extract JSON
+            json_match = re.search(r'\[[\s\S]*\]', content)
+            if json_match:
+                return json.loads(json_match.group())
+            return []
+            
+    except Exception as e:
+        print(f"Question Generation Error: {e}")
+        return []

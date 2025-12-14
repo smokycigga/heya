@@ -18,7 +18,7 @@ class QuestionResponse(QuestionBase):
     id: int
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 class TestRequest(BaseModel):
     subject: Optional[str] = None
@@ -59,7 +59,7 @@ class UserResponse(UserBase):
     is_active: bool = True
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 class Token(BaseModel):
     access_token: str
@@ -67,6 +67,9 @@ class Token(BaseModel):
 
 class TokenData(BaseModel):
     email: Optional[str] = None
+
+class GoogleLoginRequest(BaseModel):
+    token: str
 
 class TaskBase(BaseModel):
     title: str
@@ -107,5 +110,5 @@ class TaskResponse(TaskBase):
     completed_at: Optional[datetime] = None
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 

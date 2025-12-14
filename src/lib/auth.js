@@ -11,6 +11,8 @@ export function AuthProvider({ children }) {
     const router = useRouter();
 
     const checkAuth = async () => {
+        if (typeof window === 'undefined') return;
+
         const token = localStorage.getItem('token');
         if (!token) {
             setUser(null);
@@ -50,7 +52,9 @@ export function AuthProvider({ children }) {
     }, []);
 
     const logout = () => {
-        localStorage.removeItem('token');
+        if (typeof window !== 'undefined') {
+            localStorage.removeItem('token');
+        }
         setUser(null);
         setIsSignedIn(false);
         router.push('/login');
@@ -82,8 +86,10 @@ export function useAuth() {
             userId: null,
             user: null,
             logout: () => {
-                localStorage.removeItem('token');
-                window.location.href = '/login';
+                if (typeof window !== 'undefined') {
+                    localStorage.removeItem('token');
+                    window.location.href = '/login';
+                }
             }
         };
     }

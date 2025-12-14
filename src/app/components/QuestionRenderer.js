@@ -470,11 +470,25 @@ const QuestionRenderer = ({ question, questionIndex, userAnswer, onAnswerChange,
     }
   };
 
+  const renderDiagram = () => {
+    if (question.diagram_svg) {
+      return (
+        <div
+          className="my-4 p-4 bg-white rounded-lg border border-gray-200 flex justify-center items-center overflow-hidden"
+          dangerouslySetInnerHTML={{ __html: question.diagram_svg }}
+        />
+      );
+    }
+    return null;
+  };
+
   if (onlyQuestion) {
     return (
       <div className="prose prose-sm max-w-none dark:prose-invert mb-6 text-foreground">
         <MathRenderer text={question.content || question.question || question.question_text || 'Question content not available'} />
+        {renderDiagram()}
         {/* Render input component for non-standard-MCQ questions (Numerical, Integer, etc.) */}
+
         {['integer', 'integer_answer', 'numerical_answer', 'fill_blanks'].includes(questionType) && (
           <div className="mt-6">
             {renderQuestionComponent()}
@@ -518,6 +532,7 @@ const QuestionRenderer = ({ question, questionIndex, userAnswer, onAnswerChange,
 
         <div className="prose prose-sm max-w-none dark:prose-invert mb-6 text-foreground">
           <MathRenderer text={question.content || question.question || question.question_text || 'Question content not available'} />
+          {renderDiagram()}
         </div>
 
         {/* Question Component */}

@@ -10,6 +10,10 @@ import {
 } from '@heroicons/react/24/outline';
 import Sidebar from '../components/sidebar';
 import { useAuth } from '../../lib/auth';
+import ConsistencyCard from './ConsistencyCard';
+import CalendarWidget from './CalendarWidget';
+import Leaderboard from './Leaderboard';
+import ActivityChart from './ActivityChart';
 
 const API_URL = 'http://localhost:8000/api/tasks';
 
@@ -17,7 +21,7 @@ export default function StudyPlannerPage() {
   const { isLoaded, userId } = useAuth();
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [view, setView] = useState('calendar'); // 'table', 'calendar', 'kanban', 'analytics'
+
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [newTask, setNewTask] = useState({
@@ -29,9 +33,34 @@ export default function StudyPlannerPage() {
     date: new Date().toISOString().split('T')[0]
   });
 
+  const [stats, setStats] = useState({
+    streak: 0,
+    active_days: 0,
+    activity_today: { questions: 0, flashcards: 0, goal_questions: 1 },
+    history: [],
+    active_dates: []
+  });
+
   useEffect(() => {
-    if (userId) fetchTasks();
+    if (userId) {
+      fetchTasks();
+      fetchStats();
+    }
   }, [userId]);
+
+  const fetchStats = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch('http://localhost:8000/api/study-stats', {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.ok) {
+        setStats(await res.json());
+      }
+    } catch (e) {
+      console.error("Failed to fetch stats", e);
+    }
+  };
 
   const fetchTasks = async () => {
     try {
@@ -118,13 +147,8 @@ export default function StudyPlannerPage() {
 
   const getDayTasks = (date) => tasks.filter(t => t.scheduled_date.startsWith(date));
 
-  // Stats
-  const completedCount = tasks.filter(t => t.status === 'done').length;
-  const totalFocus = tasks.reduce((acc, t) => acc + (t.status === 'done' ? t.estimated_time : 0), 0);
-  const progress = tasks.length ? Math.round((completedCount / tasks.length) * 100) : 0;
-
   return (
-    <div className="flex min-h-screen bg-[#F9FAFB] text-gray-900 font-sans">
+    <div className="flex min-h-screen bg-background text-foreground font-sans">
       <Sidebar />
 
       <main className="flex-1 ml-16 lg:ml-64 p-8 transition-all duration-300">
@@ -133,24 +157,12 @@ export default function StudyPlannerPage() {
           {/* Header */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-extrabold tracking-tight text-gray-900">Study OS</h1>
-              <p className="text-gray-500 font-medium mt-1">Advanced exam preparation & execution engine.</p>
+              <h1 className="text-3xl font-extrabold tracking-tight text-foreground">Study OS</h1>
+              <p className="text-muted-foreground font-medium mt-1">Advanced exam preparation & execution engine.</p>
             </div>
 
-            <div className="flex items-center gap-3 bg-white p-1 rounded-xl border border-gray-200 shadow-sm">
-              {['calendar', 'table', 'kanban', 'analytics'].map(v => (
-                <button
-                  key={v}
-                  onClick={() => setView(v)}
-                  className={`p-2 rounded-lg transition-all ${view === v ? 'bg-gray-900 text-white shadow-md' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-50'}`}
-                >
-                  {v === 'calendar' && <CalendarIcon className="w-5 h-5" />}
-                  {v === 'table' && <TableCellsIcon className="w-5 h-5" />}
-                  {v === 'kanban' && <ViewColumnsIcon className="w-5 h-5" />}
-                  {v === 'analytics' && <ChartBarIcon className="w-5 h-5" />}
-                </button>
-              ))}
-              <div className="w-px h-6 bg-gray-200 mx-1"></div>
+            <div className="flex items-center gap-3 bg-card p-1 rounded-xl border border-border shadow-sm">
+
               <button
                 onClick={() => setIsModalOpen(true)}
                 className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-bold text-sm shadow-lg shadow-green-600/20 active:scale-95 transition-all flex items-center gap-2"
@@ -161,61 +173,34 @@ export default function StudyPlannerPage() {
             </div>
           </div>
 
-          {/* Metrics Row */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <StatCard icon={BoltIcon} label="Current Streak" value="12 Days" sub="Top 5% of students" color="text-yellow-500" bg="bg-yellow-50" />
-            <StatCard icon={ClockIcon} label="Deep Focus" value={`${(totalFocus / 60).toFixed(1)}h`} sub="Today's total" color="text-indigo-500" bg="bg-indigo-50" />
-            <StatCard icon={CheckCircleIcon} label="Missions Done" value={`${completedCount} / ${tasks.length}`} sub="Daily Goals" color="text-green-500" bg="bg-green-50" />
-            <StatCard icon={BookOpenIcon} label="Syllabus" value={`${progress}%`} sub="Coverage" progress={progress} color="text-blue-500" bg="bg-blue-50" />
-          </div>
-
-          {/* Main Content Area */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[600px]">
-
-            {/* Left Panel: View Content */}
-            <div className="lg:col-span-8 bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden flex flex-col">
-              {view === 'calendar' && (
-                <CalendarView
-                  selectedDate={selectedDate}
-                  onSelectDate={setSelectedDate}
-                  tasks={tasks}
-                />
-              )}
-              {view === 'table' && (
-                <TableView tasks={tasks} onDelete={deleteTask} onStatusChange={updateTaskStatus} />
-              )}
-              {view === 'kanban' && (
-                <KanbanView tasks={tasks} onStatusChange={updateTaskStatus} onDelete={deleteTask} />
-              )}
-              {view === 'analytics' && (
-                <AnalyticsView tasks={tasks} />
-              )}
+          {/* Dashboard Grid (Light Design) */}
+          <div className="space-y-6">
+            {/* Row 1: Consistency & Calendar */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <ConsistencyCard
+                streak={stats.streak}
+                activeDays={stats.active_days}
+                dailyGoal={{ current: stats.activity_today.questions, target: stats.activity_today.goal_questions }}
+              />
+              <CalendarWidget
+                activeDates={stats.active_dates}
+                selectedDate={selectedDate}
+                onSelectDate={setSelectedDate}
+              />
             </div>
 
-            {/* Right Panel: Task Feed */}
-            <div className="lg:col-span-4 bg-white rounded-2xl border border-gray-200 shadow-lg shadow-gray-100/50 flex flex-col overflow-hidden">
-              <div className="p-4 border-b border-gray-100 flex items-center justify-between bg-white z-10">
-                <div>
-                  <h3 className="font-extrabold text-gray-900 border-l-4 border-green-500 pl-3">
-                    {new Date(selectedDate).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}
-                  </h3>
-                </div>
-                <button className="p-2 hover:bg-gray-50 rounded-lg text-gray-400"><FunnelIcon className="w-5 h-5" /></button>
-              </div>
+            {/* Row 2: Leaderboard */}
+            <div>
+              <Leaderboard />
+            </div>
 
-              <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50/30">
-                {getDayTasks(selectedDate).map(task => (
-                  <TaskCard key={task.id} task={task} onDelete={deleteTask} onStatusChange={updateTaskStatus} />
-                ))}
-                {getDayTasks(selectedDate).length === 0 && (
-                  <div className="text-center py-12 px-4">
-                    <p className="text-gray-400 text-sm mb-4">No missions scheduled for this day.</p>
-                    <button onClick={() => setIsModalOpen(true)} className="text-green-600 font-bold text-sm hover:underline">Autofill Schedule</button>
-                  </div>
-                )}
-              </div>
+            {/* Row 3: Last Week Activity */}
+            <div>
+              <ActivityChart data={stats.history} />
             </div>
           </div>
+
+
         </div>
 
         {/* Modal */}
@@ -226,29 +211,29 @@ export default function StudyPlannerPage() {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                className="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden"
+                className="bg-card w-full max-w-md rounded-2xl shadow-2xl overflow-hidden"
               >
-                <div className="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
-                  <h3 className="text-lg font-bold text-gray-900">New Mission</h3>
-                  <button onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-gray-600"><XMarkIcon className="w-6 h-6" /></button>
+                <div className="p-6 border-b border-border flex justify-between items-center bg-muted/50">
+                  <h3 className="text-lg font-bold text-foreground">New Mission</h3>
+                  <button onClick={() => setIsModalOpen(false)} className="text-muted-foreground hover:text-foreground"><XMarkIcon className="w-6 h-6" /></button>
                 </div>
                 <div className="p-6 space-y-4">
                   <div>
-                    <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Title</label>
+                    <label className="block text-xs font-bold text-muted-foreground uppercase mb-1">Title</label>
                     <input
                       value={newTask.title}
                       onChange={e => setNewTask({ ...newTask, title: e.target.value })}
-                      className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl font-semibold focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none transition-all"
+                      className="w-full p-3 bg-muted border border-border rounded-xl font-semibold focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none transition-all"
                       placeholder="e.g. Master Electrostatics"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Subject</label>
+                      <label className="block text-xs font-bold text-muted-foreground uppercase mb-1">Subject</label>
                       <select
                         value={newTask.subject}
                         onChange={e => setNewTask({ ...newTask, subject: e.target.value })}
-                        className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl font-medium outline-none"
+                        className="w-full p-3 bg-muted border border-border rounded-xl font-medium outline-none"
                       >
                         <option>Physics</option>
                         <option>Chemistry</option>
@@ -256,11 +241,11 @@ export default function StudyPlannerPage() {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Type</label>
+                      <label className="block text-xs font-bold text-muted-foreground uppercase mb-1">Type</label>
                       <select
                         value={newTask.task_type}
                         onChange={e => setNewTask({ ...newTask, task_type: e.target.value })}
-                        className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl font-medium outline-none"
+                        className="w-full p-3 bg-muted border border-border rounded-xl font-medium outline-none"
                       >
                         <option>Study</option>
                         <option>Practice</option>
@@ -271,27 +256,27 @@ export default function StudyPlannerPage() {
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Duration (min)</label>
+                      <label className="block text-xs font-bold text-muted-foreground uppercase mb-1">Duration (min)</label>
                       <input
                         type="number"
                         value={newTask.duration}
                         onChange={e => setNewTask({ ...newTask, duration: e.target.value })}
-                        className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl font-medium outline-none"
+                        className="w-full p-3 bg-muted border border-border rounded-xl font-medium outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Date</label>
+                      <label className="block text-xs font-bold text-muted-foreground uppercase mb-1">Date</label>
                       <input
                         type="date"
                         value={newTask.date}
                         onChange={e => setNewTask({ ...newTask, date: e.target.value })}
-                        className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl font-medium outline-none"
+                        className="w-full p-3 bg-muted border border-border rounded-xl font-medium outline-none"
                       />
                     </div>
                   </div>
                 </div>
-                <div className="p-6 border-t border-gray-100 bg-gray-50 flex justify-end gap-3">
-                  <button onClick={() => setIsModalOpen(false)} className="px-4 py-2 text-gray-600 font-bold hover:bg-gray-200 rounded-lg transition-colors">Cancel</button>
+                <div className="p-6 border-t border-border bg-muted/50 flex justify-end gap-3">
+                  <button onClick={() => setIsModalOpen(false)} className="px-4 py-2 text-muted-foreground font-bold hover:bg-muted rounded-lg transition-colors">Cancel</button>
                   <button onClick={createTask} className="px-6 py-2 bg-green-600 hover:bg-green-700 text-white font-bold rounded-lg shadow-lg shadow-green-600/20">Create Mission</button>
                 </div>
               </motion.div>
@@ -305,33 +290,7 @@ export default function StudyPlannerPage() {
 
 // --- Sub Components ---
 
-const StatCard = ({ icon: Icon, label, value, sub, color, bg, progress }) => (
-  <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-[0_2px_10px_rgba(0,0,0,0.02)] hover:shadow-lg transition-all group">
-    <div className="flex items-start justify-between mb-4">
-      <div className={`p-3 rounded-xl ${bg} ${color} group-hover:scale-110 transition-transform`}>
-        <Icon className="w-6 h-6" />
-      </div>
-      {progress !== undefined && (
-        <div className="text-right">
-          <div className="text-2xl font-black text-gray-900">{progress}%</div>
-        </div>
-      )}
-    </div>
-    <div>
-      <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">{label}</h4>
-      {progress === undefined && <div className="text-2xl font-black text-gray-900 mb-1">{value}</div>}
-      <div className="text-xs font-medium text-gray-500">{sub}</div>
-      {progress !== undefined && (
-        <div className="w-full h-1.5 bg-gray-100 rounded-full mt-3 overflow-hidden">
-          <div className="h-full bg-blue-500 rounded-full transition-all duration-1000" style={{ width: `${progress}%` }}></div>
-        </div>
-      )}
-    </div>
-  </div>
-);
-
 const CalendarView = ({ selectedDate, onSelectDate, tasks }) => {
-  // Basic calendar grid generation
   const days = [
     ...Array.from({ length: 4 }).fill(null), // Offset
     ...Array.from({ length: 30 }, (_, i) => {
@@ -342,20 +301,20 @@ const CalendarView = ({ selectedDate, onSelectDate, tasks }) => {
   ];
 
   return (
-    <div className="flex flex-col h-full">
-      <div className="p-6 border-b border-gray-100 flex justify-between items-center">
-        <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-          <CalendarIcon className="w-5 h-5 text-gray-400" /> December 2025
+    <div className="flex flex-col h-full text-foreground">
+      <div className="p-6 border-b border-border flex justify-between items-center">
+        <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+          <CalendarIcon className="w-5 h-5 text-muted-foreground" /> December 2025
         </h2>
         <div className="flex gap-2">
-          <button className="p-1 hover:bg-gray-100 rounded"><ChevronLeftIcon className="w-5 h-5" /></button>
-          <button className="p-1 hover:bg-gray-100 rounded"><ChevronRightIcon className="w-5 h-5" /></button>
+          <button className="p-1 hover:bg-muted rounded text-muted-foreground hover:text-foreground"><ChevronLeftIcon className="w-5 h-5" /></button>
+          <button className="p-1 hover:bg-muted rounded text-muted-foreground hover:text-foreground"><ChevronRightIcon className="w-5 h-5" /></button>
         </div>
       </div>
       <div className="flex-1 p-6">
         <div className="grid grid-cols-7 gap-4 text-center">
           {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, idx) => (
-            <div key={idx} className="text-xs font-bold text-gray-400 mb-2">{d}</div>
+            <div key={idx} className="text-xs font-bold text-muted-foreground mb-2">{d}</div>
           ))}
           {days.map((d, i) => {
             if (!d) return <div key={i} />;
@@ -365,7 +324,7 @@ const CalendarView = ({ selectedDate, onSelectDate, tasks }) => {
               <button
                 key={i}
                 onClick={() => onSelectDate(d.date)}
-                className={`aspect-square rounded-xl flex flex-col items-center justify-center relative group transition-all ${isSelected ? 'bg-gray-900 text-white shadow-lg shadow-gray-900/20' : 'hover:bg-gray-50 text-gray-700'}`}
+                className={`aspect-square rounded-xl flex flex-col items-center justify-center relative group transition-all ${isSelected ? 'bg-black text-white shadow-lg shadow-black/20 dark:bg-green-500 dark:shadow-green-500/20' : 'hover:bg-muted text-muted-foreground'}`}
               >
                 <span className={`text-sm font-bold ${isSelected ? '' : ''}`}>{d.day}</span>
                 <div className="flex gap-1 mt-1 h-1.5">
@@ -392,30 +351,30 @@ const TaskCard = ({ task, onDelete, onStatusChange }) => {
   const style = colors[task.subject] || colors.Physics;
 
   return (
-    <motion.div layout id={`task-${task.id}`} className={`group p-4 bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-all ${isDone ? 'opacity-50' : ''}`}>
+    <motion.div layout id={`task-${task.id}`} className={`group p-4 bg-card rounded-xl border border-border shadow-sm hover:shadow-md transition-all ${isDone ? 'opacity-50' : ''}`}>
       <div className="flex items-start gap-4">
         <button
           onClick={() => onStatusChange(task, isDone ? 'todo' : 'done')}
-          className={`mt-1 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors ${isDone ? 'bg-green-500 border-green-500 text-white' : 'border-gray-300 text-transparent hover:border-green-500'}`}
+          className={`mt-1 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors ${isDone ? 'bg-green-500 border-green-500 text-white' : 'border-neutral-400 text-transparent hover:border-green-500'}`}
         >
           <CheckCircleIcon className="w-3.5 h-3.5" />
         </button>
         <div className="flex-1 min-w-0">
-          <h4 className={`text-sm font-bold text-gray-900 leading-tight mb-2 ${isDone ? 'line-through text-gray-400' : ''}`}>{task.title}</h4>
+          <h4 className={`text-sm font-bold text-foreground leading-tight mb-2 ${isDone ? 'line-through text-muted-foreground' : ''}`}>{task.title}</h4>
           <div className="flex items-center flex-wrap gap-2">
             <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide border ${style}`}>
               {task.subject}
             </span>
-            <span className="flex items-center gap-1 text-[11px] font-semibold text-gray-400">
+            <span className="flex items-center gap-1 text-[11px] font-semibold text-muted-foreground">
               <ClockIcon className="w-3.5 h-3.5" /> {task.estimated_time}m
             </span>
-            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-gray-100 text-gray-500">
+            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-muted text-muted-foreground">
               {task.task_type}
             </span>
           </div>
         </div>
         <div className="opacity-0 group-hover:opacity-100 transition-opacity flex flex-col gap-1">
-          <button onClick={() => onDelete(task.id)} className="p-1.5 hover:bg-red-50 text-gray-300 hover:text-red-500 rounded"><TrashIcon className="w-4 h-4" /></button>
+          <button onClick={() => onDelete(task.id)} className="p-1.5 hover:bg-red-500/10 text-muted-foreground hover:text-red-500 rounded"><TrashIcon className="w-4 h-4" /></button>
         </div>
       </div>
     </motion.div>
@@ -431,7 +390,7 @@ const TableView = ({ tasks, onDelete, onStatusChange }) => {
   };
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full text-gray-900">
       <div className="p-4 border-b border-gray-100 flex items-center justify-between">
         <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
           <TableCellsIcon className="w-5 h-5 text-gray-400" /> All Tasks
@@ -439,23 +398,23 @@ const TableView = ({ tasks, onDelete, onStatusChange }) => {
         <span className="text-sm font-medium text-gray-400">{tasks.length} tasks</span>
       </div>
       <div className="flex-1 overflow-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50 sticky top-0">
-            <tr className="text-left text-xs font-bold text-gray-500 uppercase tracking-wider">
-              <th className="p-4 w-12"></th>
-              <th className="p-4">Task</th>
-              <th className="p-4">Subject</th>
-              <th className="p-4">Type</th>
-              <th className="p-4">Duration</th>
-              <th className="p-4">Status</th>
-              <th className="p-4 w-12"></th>
+        <table className="w-full text-sm text-left">
+          <thead className="bg-gray-50 sticky top-0 text-xs font-bold text-gray-500 uppercase tracking-wider">
+            <tr>
+              <th className="p-4 w-12 text-left"></th>
+              <th className="p-4 text-left">Task</th>
+              <th className="p-4 text-left">Subject</th>
+              <th className="p-4 text-left">Type</th>
+              <th className="p-4 text-left">Duration</th>
+              <th className="p-4 text-left">Status</th>
+              <th className="p-4 w-12 text-left"></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
             {tasks.map(task => {
               const isDone = task.status === 'done';
               return (
-                <tr key={task.id} className={`hover:bg-gray-50 transition-colors ${isDone ? 'opacity-50 bg-gray-50/50' : ''}`}>
+                <tr key={task.id} className={`hover:bg-gray-50 transition-colors ${isDone ? 'opacity-50' : ''}`}>
                   <td className="p-4">
                     <button
                       onClick={() => onStatusChange(task, isDone ? 'todo' : 'done')}
@@ -507,7 +466,7 @@ const KanbanView = ({ tasks, onStatusChange, onDelete }) => {
   };
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full text-gray-900">
       <div className="p-4 border-b border-gray-100">
         <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
           <ViewColumnsIcon className="w-5 h-5 text-gray-400" /> Kanban Board
@@ -521,7 +480,7 @@ const KanbanView = ({ tasks, onStatusChange, onDelete }) => {
               <div key={col.id} className={`w-72 bg-gray-50 rounded-xl p-3 border-t-4 ${col.color} flex flex-col`}>
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="font-bold text-gray-700 text-sm">{col.label}</h3>
-                  <span className="text-xs font-bold text-gray-400 bg-white px-2 py-0.5 rounded-full">{colTasks.length}</span>
+                  <span className="text-xs font-bold text-gray-400 bg-white px-2 py-0.5 rounded-full border border-gray-100">{colTasks.length}</span>
                 </div>
                 <div className="flex-1 space-y-2 overflow-y-auto">
                   {colTasks.map(task => (
@@ -565,7 +524,7 @@ const AnalyticsView = ({ tasks }) => {
   const colors = { Physics: 'bg-blue-500', Chemistry: 'bg-purple-500', Mathematics: 'bg-orange-500' };
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full text-gray-900">
       <div className="p-4 border-b border-gray-100">
         <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
           <ChartBarIcon className="w-5 h-5 text-gray-400" /> Analytics Dashboard
@@ -574,20 +533,20 @@ const AnalyticsView = ({ tasks }) => {
       <div className="flex-1 overflow-auto p-6 space-y-6">
         {/* Summary Cards */}
         <div className="grid grid-cols-2 gap-4">
-          <div className="bg-gradient-to-br from-green-500 to-emerald-600 text-white p-6 rounded-2xl">
-            <h4 className="text-sm font-medium opacity-80 mb-1">Tasks Completed</h4>
+          <div className="bg-gradient-to-br from-green-500 to-emerald-600 text-white p-6 rounded-2xl shadow-lg shadow-green-200">
+            <h4 className="text-sm font-medium opacity-90 mb-1">Tasks Completed</h4>
             <div className="text-4xl font-black">{doneTasks} / {totalTasks}</div>
-            <div className="text-sm font-medium opacity-80 mt-2">{totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0}% completion rate</div>
+            <div className="text-sm font-medium opacity-90 mt-2">{totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0}% completion rate</div>
           </div>
-          <div className="bg-gradient-to-br from-indigo-500 to-purple-600 text-white p-6 rounded-2xl">
-            <h4 className="text-sm font-medium opacity-80 mb-1">Study Time</h4>
+          <div className="bg-gradient-to-br from-indigo-500 to-purple-600 text-white p-6 rounded-2xl shadow-lg shadow-indigo-200">
+            <h4 className="text-sm font-medium opacity-90 mb-1">Study Time</h4>
             <div className="text-4xl font-black">{(doneTime / 60).toFixed(1)}h</div>
-            <div className="text-sm font-medium opacity-80 mt-2">of {(totalTime / 60).toFixed(1)}h planned</div>
+            <div className="text-sm font-medium opacity-90 mt-2">of {(totalTime / 60).toFixed(1)}h planned</div>
           </div>
         </div>
 
         {/* Subject Breakdown */}
-        <div className="bg-white border border-gray-200 rounded-2xl p-6">
+        <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
           <h3 className="font-bold text-gray-900 mb-4">Subject Progress</h3>
           <div className="space-y-4">
             {subjectStats.map(s => (
@@ -605,15 +564,15 @@ const AnalyticsView = ({ tasks }) => {
         </div>
 
         {/* Task Type Distribution */}
-        <div className="bg-white border border-gray-200 rounded-2xl p-6">
+        <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
           <h3 className="font-bold text-gray-900 mb-4">Task Types</h3>
           <div className="flex flex-wrap gap-2">
             {['Study', 'Practice', 'Test', 'Revision'].map(type => {
               const count = tasks.filter(t => t.task_type === type).length;
               return (
-                <div key={type} className="px-4 py-2 bg-gray-50 rounded-lg border border-gray-200">
-                  <span className="text-lg font-black text-gray-800">{count}</span>
-                  <span className="text-xs font-medium text-gray-500 ml-2">{type}</span>
+                <div key={type} className="px-4 py-2 bg-gray-50 rounded-lg border border-gray-200 text-gray-700">
+                  <span className="text-lg font-black">{count}</span>
+                  <span className="text-xs font-medium text-gray-400 ml-2">{type}</span>
                 </div>
               );
             })}

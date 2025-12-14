@@ -33,7 +33,6 @@ import {
 export default function UserAnalyticsDashboard({ userId: propUserId }) {
     const { userId: authUserId } = useAuth();
     const userId = propUserId || authUserId;
-    const theme = useTheme();
 
     const [userAnalytics, setUserAnalytics] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -68,24 +67,15 @@ export default function UserAnalyticsDashboard({ userId: propUserId }) {
         }
     };
 
-    const getMasteryColor = (score) => {
-        if (score >= 0.85) return '#22c55e'; // Green
-        if (score >= 0.70) return '#3b82f6'; // Blue
-        if (score >= 0.50) return '#eab308'; // Yellow
-        return '#ef4444'; // Red
-    };
-
     // E-ducate style card: Clean, soft shadow, rounded
-    const CleanCard = ({ children, sx = {}, ...props }) => (
+    const CleanCard = ({ children, sx = {}, className = "", ...props }) => (
         <Paper
             elevation={0}
+            className={`bg-white dark:bg-[#1e293b] border border-gray-200 dark:border-gray-700 ${className}`}
             sx={{
                 p: 3,
-                borderRadius: '24px', // More modern rounded styling
-                bgcolor: 'white',
-                border: '1px solid',
-                borderColor: 'rgba(229, 231, 235, 0.5)', // darker grey.200 with opacity
-                boxShadow: '0px 4px 25px rgba(0, 0, 0, 0.03)', // Softer, more spread out shadow
+                borderRadius: '24px',
+                boxShadow: '0px 4px 25px rgba(0, 0, 0, 0.03)',
                 height: '100%',
                 transition: 'transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out',
                 '&:hover': {
@@ -112,7 +102,7 @@ export default function UserAnalyticsDashboard({ userId: propUserId }) {
                     bottom: -5,
                     borderRadius: '50%',
                     border: '3px solid transparent',
-                    borderTopColor: `${color}40`, // Semi-transparent color
+                    borderTopColor: `${color}40`,
                     borderRightColor: `${color}40`,
                     transform: 'rotate(-45deg)',
                     boxShadow: `0 0 15px ${color}10`
@@ -124,8 +114,10 @@ export default function UserAnalyticsDashboard({ userId: propUserId }) {
                     height: 64,
                     borderRadius: '50%',
                     background: 'linear-gradient(145deg, #ffffff, #f3f4f6)',
+                    // Dark mode adjustment using className not sx for gradient
+                    className: "dark:from-gray-700 dark:to-gray-800",
                     boxShadow: `
-                        5px 5px 15px rgba(0,0,0,0.05), 
+                        5px 5px 15px rgba(0,0,0,0.05),
                         -5px -5px 15px rgba(255,255,255,0.8),
                         inset 0 0 0 2px rgba(255,255,255,0.5)
                     `,
@@ -145,16 +137,14 @@ export default function UserAnalyticsDashboard({ userId: propUserId }) {
             </Box>
 
             <Box sx={{ textAlign: 'center' }}>
-                <Typography variant="h4" fontWeight="800" sx={{
-                    color: '#111827',
+                <Typography variant="h4" fontWeight="800" className="text-gray-900 dark:text-white" sx={{
                     mb: 0.5,
                     fontSize: '1.75rem',
                     textShadow: '0 2px 10px rgba(0,0,0,0.05)'
                 }}>
                     {value}
                 </Typography>
-                <Typography variant="body2" sx={{
-                    color: '#64748b',
+                <Typography variant="body2" className="text-slate-500 dark:text-slate-400" sx={{
                     fontWeight: 600,
                     fontSize: '0.9rem',
                     letterSpacing: '0.01em'
@@ -180,19 +170,16 @@ export default function UserAnalyticsDashboard({ userId: propUserId }) {
     return (
         <Box sx={{ width: '100%' }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
-                <Typography variant="h5" fontWeight="900" sx={{ color: '#111827', letterSpacing: '-0.02em' }}>
+                <Typography variant="h5" fontWeight="900" className="text-gray-900 dark:text-white" sx={{ letterSpacing: '-0.02em' }}>
                     AI Insights
                 </Typography>
                 <IconButton
                     onClick={loadAnalyticsData}
                     size="small"
+                    className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-400 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700"
                     sx={{
-                        color: 'grey.400',
-                        bgcolor: 'white',
                         border: '1px solid',
-                        borderColor: 'grey.200',
-                        p: 1,
-                        '&:hover': { bgcolor: 'grey.50', color: '#3b82f6' }
+                        p: 1
                     }}
                 >
                     <Refresh fontSize="small" />
@@ -208,13 +195,12 @@ export default function UserAnalyticsDashboard({ userId: propUserId }) {
                 {/* Card 1: Subject Mastery */}
                 <CleanCard>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
-                        <Typography variant="h6" fontWeight="800" sx={{ color: '#111827', fontSize: '1.1rem' }}>Subject Mastery</Typography>
+                        <Typography variant="h6" fontWeight="800" className="text-gray-900 dark:text-white" sx={{ fontSize: '1.1rem' }}>Subject Mastery</Typography>
                         <Chip
                             label="Live Data"
                             size="small"
+                            className="bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300"
                             sx={{
-                                bgcolor: '#ecfdf5',
-                                color: '#059669',
                                 fontWeight: 700,
                                 fontSize: '0.7rem',
                                 borderRadius: '8px',
@@ -224,16 +210,15 @@ export default function UserAnalyticsDashboard({ userId: propUserId }) {
                     </Box>
                     <Box sx={{ display: 'flex', justifyContent: 'space-around', alignItems: 'flex-end', height: 220, px: 2, pb: 2 }}>
                         {profile.subject_strengths && Object.entries(profile.subject_strengths).map(([subject, strength]) => {
-                            // Define colors per subject with cooler potion tones
-                            let potionColor = '#3b82f6'; // Physics (Blue)
+                            let potionColor = '#3b82f6'; // Physics
                             let shadowColor = 'rgba(59, 130, 246, 0.4)';
 
                             if (subject === 'Chemistry') {
-                                potionColor = '#db2777'; // Chemistry (Pink)
+                                potionColor = '#db2777'; // Chemistry
                                 shadowColor = 'rgba(219, 39, 119, 0.4)';
                             }
                             if (subject === 'Mathematics') {
-                                potionColor = '#f59e0b'; // Math (Amber)
+                                potionColor = '#f59e0b'; // Math
                                 shadowColor = 'rgba(245, 158, 11, 0.4)';
                             }
 
@@ -242,14 +227,13 @@ export default function UserAnalyticsDashboard({ userId: propUserId }) {
                             return (
                                 <Box key={subject} sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5, height: '100%', justifyContent: 'flex-end' }}>
                                     {/* The Vial Container */}
-                                    <Box sx={{
+                                    <Box className="bg-white/50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-600" sx={{
                                         position: 'relative',
                                         width: 50,
-                                        height: '75%', // Vial height relative to container
-                                        bgcolor: 'rgba(255, 255, 255, 0.5)',
-                                        border: '2px solid #e5e7eb',
+                                        height: '75%',
+                                        border: '2px solid',
                                         borderTop: 'none',
-                                        borderRadius: '0 0 25px 25px', // Test tube bottom
+                                        borderRadius: '0 0 25px 25px',
                                         boxShadow: 'inset 0 0 15px rgba(0,0,0,0.03), 0 4px 6px rgba(0,0,0,0.02)',
                                         overflow: 'hidden',
                                         display: 'flex',
@@ -281,39 +265,15 @@ export default function UserAnalyticsDashboard({ userId: propUserId }) {
                                             height: `${heightPercentage}%`,
                                             bgcolor: potionColor,
                                             background: `linear-gradient(180deg, ${potionColor} 0%, ${potionColor}dd 100%)`,
-                                            transition: 'height 1.5s cubic-bezier(0.34, 1.56, 0.64, 1)', // Bouncy effect
+                                            transition: 'height 1.5s cubic-bezier(0.34, 1.56, 0.64, 1)',
                                             boxShadow: `0 0 20px ${shadowColor}`,
-                                            zIndex: 10,
-                                            '&::before': {
-                                                content: '""',
-                                                position: 'absolute',
-                                                top: -4,
-                                                left: 0,
-                                                right: 0,
-                                                height: 8,
-                                                bgcolor: potionColor, // Meniscus
-                                                borderRadius: '50%',
-                                                opacity: 0.8
-                                            },
-                                            // Bubbles effect
-                                            '&::after': {
-                                                content: '""',
-                                                position: 'absolute',
-                                                bottom: 0,
-                                                left: 0,
-                                                width: '100%',
-                                                height: '100%',
-                                                backgroundImage: 'radial-gradient(rgba(255,255,255,0.3) 1px, transparent 1px)',
-                                                backgroundSize: '8px 8px',
-                                                opacity: 0.6
-                                            }
-                                        }}>
-                                        </Box>
+                                            zIndex: 10
+                                        }} />
                                     </Box>
 
                                     {/* Labels */}
                                     <Box sx={{ textAlign: 'center' }}>
-                                        <Typography variant="caption" fontWeight="700" sx={{ color: '#1e293b', display: 'block', mb: 0.5 }}>
+                                        <Typography variant="caption" fontWeight="700" className="text-slate-800 dark:text-slate-300" sx={{ display: 'block', mb: 0.5 }}>
                                             {subject.substring(0, 4)}
                                         </Typography>
                                         <Typography variant="body2" fontWeight="800" sx={{ color: potionColor }}>
@@ -327,45 +287,41 @@ export default function UserAnalyticsDashboard({ userId: propUserId }) {
                 </CleanCard>
 
                 {/* Card 2: AI Coach */}
-                <CleanCard sx={{
-                    background: 'linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%)', // Subtle gradient
-                    border: '1px solid',
-                    borderColor: 'rgba(187, 247, 208, 0.5)',
-                    position: 'relative',
-                    overflow: 'hidden',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between'
-                }}>
+                <CleanCard
+                    className="bg-gradient-to-br from-white to-green-50 dark:from-green-900/10 dark:to-green-900/5"
+                    sx={{
+                        border: '1px solid',
+                        borderColor: 'rgba(187, 247, 208, 0.5)',
+                        position: 'relative',
+                        overflow: 'hidden',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        justifyContent: 'space-between'
+                    }}
+                >
                     {/* Decorative blobs */}
                     <Box sx={{ position: 'absolute', top: -20, right: -20, width: 150, height: 150, background: 'radial-gradient(circle, rgba(34,197,94,0.1) 0%, rgba(34,197,94,0) 70%)', borderRadius: '50%' }} />
                     <Box sx={{ position: 'absolute', bottom: -10, left: -10, width: 100, height: 100, background: 'radial-gradient(circle, rgba(34,197,94,0.05) 0%, rgba(34,197,94,0) 70%)', borderRadius: '50%' }} />
 
                     <Box sx={{ position: 'relative', zIndex: 1 }}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
-                            <Box sx={{
+                            <Box className="bg-white dark:bg-green-900/30 text-green-600 dark:text-green-400 shadow-sm" sx={{
                                 p: 1.5,
                                 borderRadius: '16px',
-                                bgcolor: 'white',
-                                color: '#16a34a',
-                                boxShadow: '0 4px 12px rgba(22, 163, 74, 0.15)',
                                 display: 'flex'
                             }}>
                                 <AutoAwesome sx={{ fontSize: 24 }} />
                             </Box>
                             <Box>
-                                <Typography variant="h6" fontWeight="800" sx={{ color: '#14532d', lineHeight: 1.2 }}>AI Coach</Typography>
-                                <Typography variant="caption" sx={{ color: '#166534', fontWeight: 600 }}>Personalized Strategy</Typography>
+                                <Typography variant="h6" fontWeight="800" className="text-green-900 dark:text-green-300" sx={{ lineHeight: 1.2 }}>AI Coach</Typography>
+                                <Typography variant="caption" className="text-green-800 dark:text-green-400" sx={{ fontWeight: 600 }}>Personalized Strategy</Typography>
                             </Box>
                         </Box>
-                        <Box sx={{
+                        <Box className="bg-white/60 dark:bg-black/20 backdrop-blur-md border border-white/80 dark:border-white/10" sx={{
                             p: 2.5,
-                            bgcolor: 'rgba(255,255,255,0.6)',
-                            backdropFilter: 'blur(8px)',
                             borderRadius: '16px',
-                            border: '1px solid rgba(255,255,255,0.8)'
                         }}>
-                            <Typography variant="body2" sx={{ color: '#15803d', lineHeight: 1.8, fontWeight: 600 }}>
+                            <Typography variant="body2" className="text-green-700 dark:text-green-200" sx={{ lineHeight: 1.8, fontWeight: 600 }}>
                                 "{analytics?.insights?.[0] || "Consistency is key! Keep practicing to unlock deeper insights into your learning patterns."}"
                             </Typography>
                         </Box>
@@ -373,10 +329,9 @@ export default function UserAnalyticsDashboard({ userId: propUserId }) {
                     <Button
                         variant="contained"
                         endIcon={<ArrowForward />}
+                        className="bg-green-600 hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-600"
                         sx={{
                             mt: 3,
-                            bgcolor: '#16a34a',
-                            '&:hover': { bgcolor: '#15803d', transform: 'translateY(-2px)', boxShadow: '0 6px 20px rgba(22, 163, 74, 0.3)' },
                             color: 'white',
                             fontWeight: 700,
                             textTransform: 'none',
@@ -385,8 +340,7 @@ export default function UserAnalyticsDashboard({ userId: propUserId }) {
                             alignSelf: 'flex-start',
                             px: 3,
                             py: 1.2,
-                            fontSize: '0.9rem',
-                            transition: 'all 0.2s ease-in-out'
+                            fontSize: '0.9rem'
                         }}
                     >
                         View Full Report
@@ -395,7 +349,7 @@ export default function UserAnalyticsDashboard({ userId: propUserId }) {
 
                 {/* Card 3: Performance Stats */}
                 <CleanCard>
-                    <Typography variant="h6" fontWeight="800" sx={{ color: '#111827', mb: 4, fontSize: '1.1rem' }}>Performance Stats</Typography>
+                    <Typography variant="h6" fontWeight="800" className="text-gray-900 dark:text-white" sx={{ mb: 4, fontSize: '1.1rem' }}>Performance Stats</Typography>
                     <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 2 }}>
                         <MetricItem icon={<Bolt />} value={`${(profile.average_accuracy * 100).toFixed(0)}%`} label="Avg Accuracy" color="#f59e0b" />
                         <MetricItem icon={<EmojiEvents />} value={profile.total_questions_attempted} label="Questions" color="#10b981" />
@@ -405,10 +359,10 @@ export default function UserAnalyticsDashboard({ userId: propUserId }) {
 
                 {/* Card 4: Focus Areas */}
                 <CleanCard>
-                    <Typography variant="h6" fontWeight="800" sx={{ mb: 3, color: '#111827', fontSize: '1.1rem' }}>Focus Areas</Typography>
+                    <Typography variant="h6" fontWeight="800" className="text-gray-900 dark:text-white" sx={{ mb: 3, fontSize: '1.1rem' }}>Focus Areas</Typography>
 
                     <Box sx={{ mb: 4 }}>
-                        <Typography variant="caption" fontWeight="700" sx={{ color: '#ef4444', mb: 1.5, display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                        <Typography variant="caption" fontWeight="700" className="text-rose-500 dark:text-rose-400" sx={{ mb: 1.5, display: 'flex', alignItems: 'center', gap: 0.5 }}>
                             <TrendingDown sx={{ fontSize: 16 }} /> NEEDS ATTENTION
                         </Typography>
                         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
@@ -417,12 +371,10 @@ export default function UserAnalyticsDashboard({ userId: propUserId }) {
                                     key={i}
                                     label={area}
                                     size="small"
+                                    className="bg-rose-50 dark:bg-rose-900/20 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900/30"
                                     sx={{
-                                        bgcolor: '#fff1f2',
-                                        color: '#be123c',
                                         fontWeight: 600,
                                         borderRadius: '8px',
-                                        border: '1px solid #fecdd3',
                                         px: 0.5,
                                         height: '28px'
                                     }}
@@ -436,7 +388,7 @@ export default function UserAnalyticsDashboard({ userId: propUserId }) {
 
                     {profile.strong_areas?.length > 0 && (
                         <Box>
-                            <Typography variant="caption" fontWeight="700" sx={{ color: '#059669', mb: 1.5, display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                            <Typography variant="caption" fontWeight="700" className="text-emerald-600 dark:text-emerald-400" sx={{ mb: 1.5, display: 'flex', alignItems: 'center', gap: 0.5 }}>
                                 <TrendingUp sx={{ fontSize: 16 }} /> STRONG TOPICS
                             </Typography>
                             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
@@ -445,12 +397,10 @@ export default function UserAnalyticsDashboard({ userId: propUserId }) {
                                         key={i}
                                         label={area}
                                         size="small"
+                                        className="bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900/30"
                                         sx={{
-                                            bgcolor: '#ecfdf5',
-                                            color: '#047857',
                                             fontWeight: 600,
                                             borderRadius: '8px',
-                                            border: '1px solid #a7f3d0',
                                             px: 0.5,
                                             height: '28px'
                                         }}

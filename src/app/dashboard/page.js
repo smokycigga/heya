@@ -26,6 +26,198 @@ import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import Sidebar from "../components/sidebar";
 import UserAnalyticsDashboard from "../components/user-analytics-dashboard";
 
+// --- LEVEL 3: AGENTIC TASK CARD ---
+function DailyTaskCard({ userId, router }) {
+    const [dailyTask, setDailyTask] = useState(null);
+    const [loadingTask, setLoadingTask] = useState(false);
+    const theme = useTheme(); // Added useTheme hook
+
+    useEffect(() => {
+        if (!userId) return;
+        fetchTasks();
+    }, [userId]);
+
+    const fetchTasks = async () => {
+        try {
+            const token = localStorage.getItem('token');
+            const res = await fetch(`http://localhost:8000/api/tasks?limit=5`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            if (res.ok) {
+                const tasks = await res.json();
+                // Find pending test task for TODAY
+                const today = new Date().toISOString().split('T')[0];
+                const task = tasks.find(t =>
+                    t.status === 'todo' &&
+                    t.task_type === 'Test' &&
+                    t.scheduled_date &&
+                    t.scheduled_date.startsWith(today)
+                );
+
+                // Or just the most recent Pending Test
+                const recentPending = tasks.find(t => t.status === 'todo' && t.task_type === 'Test');
+                setDailyTask(recentPending || null);
+            }
+        } catch (e) {
+            console.error("Failed to fetch daily task", e);
+        }
+    };
+
+    const startDailyTask = async () => {
+        if (!dailyTask) return;
+        setLoadingTask(true);
+        try {
+            // 1. Extract QIDs from description: "[QIDS:1,2,3]"
+            const match = dailyTask.description.match(/\[QIDS:([\d,]+)\]/);
+            if (!match) {
+                alert("This task has no attached questions. It might be a manual study task.");
+                setLoadingTask(false);
+                return;
+            }
+
+            const qIds = match[1].split(',').map(Number);
+
+            // 2. Batched Fetch of Question Content
+            const qRes = await fetch('http://localhost:8000/api/questions/batch', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(qIds)
+            });
+
+            if (qRes.ok) {
+                const questions = await qRes.json();
+
+                // 3. Launch Test
+                localStorage.setItem('currentTest', JSON.stringify({
+                    questions: questions,
+                    testId: 'daily-agent-task-' + Date.now(),
+                    timeLimit: 30,
+                    testType: 'Daily Drill',
+                    isPersonalized: true
+                }));
+                router.push('/takeTest');
+            } else {
+                alert("Failed to load questions for this task.");
+            }
+
+        } catch (e) {
+            console.error(e);
+            alert("Error starting daily task.");
+        } finally {
+            setLoadingTask(false);
+        }
+    };
+
+    if (!dailyTask) return null;
+
+    const playVoiceBriefing = (e) => {
+        e.stopPropagation(); // Don't trigger start task
+        if (!dailyTask.voice_script) return;
+
+        // Cancel any ongoing speech
+        window.speechSynthesis.cancel();
+
+        const utterance = new SpeechSynthesisUtterance(dailyTask.voice_script);
+        utterance.rate = 1.0;
+        utterance.pitch = 1.0;
+        // Try to pick a natural voice if available
+        const voices = window.speechSynthesis.getVoices();
+        const preferredVoice = voices.find(v => v.lang.includes('MV') || v.name.includes('Neural') || v.name.includes('Google US English'));
+        if (preferredVoice) utterance.voice = preferredVoice;
+
+        window.speechSynthesis.speak(utterance);
+    };
+
+    if (!dailyTask) return null;
+
+    return (
+        <Paper
+            elevation={0}
+            className="group relative overflow-hidden"
+            sx={{
+                p: 4,
+                borderRadius: 4,
+                background: theme.palette.mode === 'dark'
+                    ? 'linear-gradient(135deg, #112520 0%, #0d1f1b 100%)'
+                    : 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)', // Green 500 to Green 600
+                border: theme.palette.mode === 'dark' ? '1px solid rgba(34, 197, 94, 0.3)' : 'none',
+                color: 'white',
+                boxShadow: theme.palette.mode === 'dark'
+                    ? '0 20px 40px -10px rgba(0, 0, 0, 0.5)'
+                    : '0 20px 40px -10px rgba(34, 197, 94, 0.4)', // Green shadow
+                mb: 6,
+                cursor: 'pointer',
+                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)'
+            }}
+            onClick={startDailyTask}
+        >
+            <Box sx={{ position: 'relative', zIndex: 10, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <Box>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1, opacity: 0.9 }}>
+                        <Box sx={{ p: 0.5, bgcolor: 'rgba(255,255,255,0.2)', borderRadius: 1 }}><Analytics fontSize="small" /></Box>
+                        <Typography variant="subtitle2" fontWeight="700" sx={{ letterSpacing: '0.05em', textTransform: 'uppercase' }}>
+                            AI GENERATED FOR YOU
+                        </Typography>
+                    </Box>
+                    <Typography variant="h4" fontWeight="800" sx={{ mb: 1, textShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
+                        {dailyTask.title}
+                    </Typography>
+                    <Typography variant="body1" sx={{ opacity: 0.9, maxWidth: '600px', lineHeight: 1.6 }}>
+                        {dailyTask.description.split('[')[0]} {/* Hide the [QIDS] part */}
+                    </Typography>
+
+                    {/* Level 6: Voice Interface Button */}
+                    {dailyTask.voice_script && (
+                        <Box
+                            onClick={playVoiceBriefing}
+                            sx={{
+                                mt: 2,
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 1,
+                                bgcolor: 'rgba(255,255,255,0.15)',
+                                px: 2,
+                                py: 1,
+                                borderRadius: 2,
+                                '&:hover': { bgcolor: 'rgba(255,255,255,0.25)' },
+                                cursor: 'pointer'
+                            }}
+                        >
+                            <span role="img" aria-label="speaker">🔊</span>
+                            <Typography variant="caption" fontWeight="bold">Listen to Coach Briefing</Typography>
+                        </Box>
+                    )}
+                </Box>
+
+                <Box sx={{
+                    bgcolor: 'white',
+                    color: '#059669',
+                    px: 4,
+                    py: 1.5,
+                    borderRadius: '100px',
+                    fontWeight: '800',
+                    boxShadow: theme.palette.mode === 'dark'
+                        ? '0 4px 12px rgba(0,0,0,0.3)'
+                        : '0 4px 12px rgba(0,0,0,0.1)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 1,
+                    transition: 'transform 0.2s',
+                    '.group:hover &': { transform: 'scale(1.05)' }
+                }}>
+                    {loadingTask ? 'Loading...' : 'Start Now'} <PlayArrow />
+                </Box>
+            </Box>
+
+            {/* Decorative Background Elements */}
+            <Box sx={{ position: 'absolute', top: -100, right: -100, width: 400, height: 400, borderRadius: '50%', bgcolor: 'rgba(255,255,255,0.1)', filter: 'blur(60px)', opacity: { xs: 0.6, md: 1 }, '.dark &': { opacity: 0.05 } }} />
+            <Box sx={{ position: 'absolute', bottom: -50, left: 100, width: 200, height: 200, borderRadius: '50%', bgcolor: 'rgba(0,0,0,0.05)', filter: 'blur(40px)', '.dark &': { bgcolor: 'rgba(255,255,255,0.02)' } }} />
+        </Paper>
+    );
+}
+
 export default function Dashboard() {
     const { isLoaded, userId } = useAuth();
     const [testResults, setTestResults] = useState([]);
@@ -94,12 +286,10 @@ export default function Dashboard() {
         <Paper
             elevation={0}
             onClick={onClick}
+            className="bg-white dark:bg-[#1e293b] border border-gray-100 dark:border-gray-700/50 group hover:border-transparent dark:hover:border-transparent"
             sx={{
                 p: 3,
                 borderRadius: 4,
-                bgcolor: 'white',
-                border: '1px solid',
-                borderColor: 'grey.100',
                 cursor: 'pointer',
                 transition: 'all 0.2s',
                 '&:hover': {
@@ -114,54 +304,52 @@ export default function Dashboard() {
                 justifyContent: 'space-between'
             }}
         >
-            {/* Decorative blob with shadow */}
-            <Box sx={{ position: 'absolute', top: -30, right: -30, width: 120, height: 120, borderRadius: '50%', bgcolor: `${color}20`, filter: 'blur(20px)' }} />
-            <Box sx={{ position: 'absolute', top: -15, right: -15, width: 80, height: 80, borderRadius: '50%', bgcolor: `${color}25` }} />
+            {/* Decorative blob with shadow - Reduced opacity in dark mode */}
+            <Box className="opacity-100 dark:opacity-20 transition-opacity">
+                <Box sx={{ position: 'absolute', top: -30, right: -30, width: 120, height: 120, borderRadius: '50%', bgcolor: `${color}20`, filter: 'blur(20px)' }} />
+                <Box sx={{ position: 'absolute', top: -15, right: -15, width: 80, height: 80, borderRadius: '50%', bgcolor: `${color}25` }} />
+            </Box>
 
             <Box>
-                <Box sx={{ width: 48, height: 48, borderRadius: 3, bgcolor: `${color}15`, color: color, display: 'flex', alignItems: 'center', justifyContent: 'center', mb: 2 }}>
+                <Box className="dark:bg-opacity-20" sx={{ width: 48, height: 48, borderRadius: 3, bgcolor: `${color}15`, color: color, display: 'flex', alignItems: 'center', justifyContent: 'center', mb: 2 }}>
                     {icon}
                 </Box>
-                <Typography variant="h6" fontWeight="bold" sx={{ mb: 0.5, color: '#111827' }}>{title}</Typography>
-                <Typography variant="body2" color="text.secondary">{subtitle}</Typography>
+                <Typography variant="h6" fontWeight="bold" className="text-gray-900 dark:text-white" sx={{ mb: 0.5 }}>{title}</Typography>
+                <Typography variant="body2" className="text-gray-500 dark:text-gray-400">{subtitle}</Typography>
             </Box>
 
             <Box sx={{ mt: 3, display: 'flex', alignItems: 'center', color: color, fontWeight: 600, fontSize: '0.875rem' }}>
-                {buttonText} <ArrowForward sx={{ fontSize: 16, ml: 1 }} />
+                {buttonText} <ArrowForward sx={{ fontSize: 16, ml: 1, transition: 'transform 0.2s', '.group:hover &': { transform: 'translateX(4px)' } }} />
             </Box>
         </Paper>
     );
 
     return (
-        <div className="flex min-h-screen bg-[#F9FAFB]">
+        <div className="flex min-h-screen bg-background">
             <Sidebar />
 
             <main className="flex-1 ml-16 lg:ml-64 p-6 lg:p-12 transition-all duration-300 max-w-[1600px] mx-auto">
                 {/* Header Greeting */}
                 <header className="mb-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
-                        <h1 className="text-3xl font-extrabold text-[#111827] tracking-tight mb-2">
+                        <h1 className="text-3xl font-extrabold text-foreground tracking-tight mb-2">
                             Hello, Student!
                         </h1>
-                        <p className="text-gray-500 font-medium">
+                        <p className="text-muted-foreground font-medium">
                             Nice to have you back. Let's continue learning!
                         </p>
                     </div>
-                    <div className="flex items-center gap-3">
-                        <div className="hidden md:flex items-center gap-2 px-4 py-2 bg-white rounded-full border border-gray-200 shadow-sm text-sm font-semibold text-gray-600">
-                            <CalendarToday fontSize="small" className="text-gray-400" />
-                            {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
-                        </div>
-                        <Avatar sx={{ bgcolor: '#22c55e', width: 48, height: 48, fontSize: 20, fontWeight: 'bold', boxShadow: '0 4px 12px rgba(34, 197, 94, 0.2)' }}>
-                            S
-                        </Avatar>
-                    </div>
                 </header>
+
+                {/* --- AGENTIC DAILY TASK (LEVEL 3) --- */}
+                <DailyTaskCard userId={userId} router={router} />
+                <div className="mb-8"></div>
+                {/* ------------------------------------- */}
 
                 {/* Continue Learning Section */}
                 <div className="mb-8">
                     <div className="flex items-center justify-between mb-6">
-                        <h2 className="text-xl font-bold text-[#111827]">Continue Learning</h2>
+                        <h2 className="text-xl font-bold text-foreground">Continue Learning</h2>
                         <div className="flex gap-2">
                             {/* Navigation arrows placeholder */}
                         </div>
@@ -199,10 +387,10 @@ export default function Dashboard() {
                 <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-10" style={{ gridAutoRows: '1fr' }}>
 
                     {/* My Progress Chart - Takes 2 columns */}
-                    <div className="xl:col-span-2 bg-white p-6 rounded-[2rem] border border-gray-100 shadow-[0_2px_10px_rgba(0,0,0,0.02)] flex flex-col">
+                    <div className="xl:col-span-2 bg-card p-6 rounded-[2rem] border border-border shadow-[0_2px_10px_rgba(0,0,0,0.02)] flex flex-col">
                         <div className="flex items-center justify-between mb-6">
-                            <h3 className="text-lg font-bold text-[#111827]">My Progress</h3>
-                            <select className="bg-gray-50 border border-gray-200 text-gray-600 text-sm rounded-lg focus:ring-green-500 focus:border-green-500 block p-2">
+                            <h3 className="text-lg font-bold text-foreground">My Progress</h3>
+                            <select className="bg-muted border border-border text-muted-foreground text-sm rounded-lg focus:ring-green-500 focus:border-green-500 block p-2">
                                 <option>Weekly</option>
                                 <option>Monthly</option>
                             </select>
@@ -261,9 +449,9 @@ export default function Dashboard() {
                     </div>
 
                     {/* Recent Activity - Takes 1 column, matches height */}
-                    <div className="xl:col-span-1 bg-white p-6 rounded-[2rem] border border-gray-100 shadow-[0_2px_10px_rgba(0,0,0,0.02)] flex flex-col">
+                    <div className="xl:col-span-1 bg-card p-6 rounded-[2rem] border border-border shadow-[0_2px_10px_rgba(0,0,0,0.02)] flex flex-col">
                         <div className="flex items-center justify-between mb-6">
-                            <h3 className="text-lg font-bold text-[#111827]">Recent Activity</h3>
+                            <h3 className="text-lg font-bold text-foreground">Recent Activity</h3>
                             <button className="text-sm font-semibold text-green-600 hover:text-green-700">See All</button>
                         </div>
 
@@ -273,7 +461,7 @@ export default function Dashboard() {
                                 return (
                                     <div
                                         key={index}
-                                        className="flex items-center gap-4 p-4 rounded-2xl hover:bg-gray-50 transition-colors border border-transparent hover:border-gray-100 group cursor-pointer"
+                                        className="flex items-center gap-4 p-4 rounded-2xl hover:bg-muted/50 transition-colors border border-transparent hover:border-border group cursor-pointer"
                                         onClick={() => {
                                             // Store the test results for viewing
                                             const testId = test.testId || test.id;
@@ -304,17 +492,17 @@ export default function Dashboard() {
                                             <Description fontSize="small" />
                                         </div>
                                         <div className="flex-1">
-                                            <h4 className="font-bold text-gray-900 text-sm">Mock Test #{testResults.length - index}</h4>
-                                            <p className="text-xs text-gray-500 mt-1">
+                                            <h4 className="font-bold text-foreground text-sm">Mock Test #{testResults.length - index}</h4>
+                                            <p className="text-xs text-muted-foreground mt-1">
                                                 {new Date(test.createdAt).toLocaleDateString()} • {Math.round((test.timeTaken || 0) / 60)} min
                                             </p>
                                         </div>
-                                        <div className="font-bold text-gray-900">{score}%</div>
+                                        <div className="font-bold text-foreground">{score}%</div>
                                     </div>
                                 );
                             })}
                             {testResults.length === 0 && (
-                                <div className="text-center py-10 text-gray-400 text-sm">
+                                <div className="text-center py-10 text-muted-foreground text-sm">
                                     No recent activity
                                 </div>
                             )}

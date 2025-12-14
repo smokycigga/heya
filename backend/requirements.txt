@@ -15,3 +15,5 @@ python-multipart
 python-jose[cryptography]
 passlib[bcrypt]
 redis
+apscheduler
+google-auth

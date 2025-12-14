@@ -585,10 +585,10 @@ export default function TakeTest() {
 
   if (!isLoaded || !testData) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="min-h-screen bg-[#0F1115] flex items-center justify-center">
         <div className="text-center">
-          <div className="w-12 h-12 border-4 border-muted border-t-primary rounded-full animate-spin mx-auto mb-4"></div>
-          <div className="text-primary font-medium">Loading Bodh.ai Test...</div>
+          <div className="w-12 h-12 border-4 border-gray-700 border-t-[#00C853] rounded-full animate-spin mx-auto mb-4"></div>
+          <div className="text-[#00C853] font-medium">Loading Bodh.ai Test...</div>
         </div>
       </div>
     );
@@ -764,13 +764,13 @@ export default function TakeTest() {
           {/* Scrollable Question Content */}
           <div className="flex-1 overflow-y-auto px-8 py-4 custom-scrollbar">
             {/* Question Card */}
-            <div className="bg-white text-gray-900 rounded-xl p-8 min-h-[400px] shadow-sm">
+            <div className="bg-white dark:bg-[#1e293b] text-gray-900 dark:text-white rounded-xl p-8 min-h-[400px] shadow-sm border border-transparent dark:border-gray-700">
               <div className="flex justify-between items-start mb-6">
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-full bg-[#00C853] text-white flex items-center justify-center font-bold text-sm">
                     {currentQuestionIndex + 1}
                   </div>
-                  <span className="font-semibold text-gray-700">{currentQuestion.subject}</span>
+                  <span className="font-semibold text-gray-700 dark:text-gray-200">{currentQuestion.subject}</span>
                 </div>
                 <div className="flex gap-2">
                   <span className="px-2 py-1 bg-green-100 text-green-700 text-xs font-bold rounded">+4</span>
@@ -778,7 +778,7 @@ export default function TakeTest() {
                 </div>
               </div>
 
-              <div className="prose max-w-none mb-8 text-lg text-gray-800">
+              <div className="prose max-w-none mb-8 text-lg text-gray-800 dark:text-gray-200 dark:prose-invert">
                 <QuestionRenderer
                   question={currentQuestion}
                   questionIndex={currentQuestionIndex}
@@ -811,20 +811,20 @@ export default function TakeTest() {
                       key={idx}
                       onClick={() => handleAnswerSelect(currentQuestionIndex, option)}
                       className={`
-                                    w-full p-4 rounded-xl border-2 flex items-center gap-4 cursor-pointer transition-all hover:bg-gray-50
+                                    w-full p-4 rounded-xl border-2 flex items-center gap-4 cursor-pointer transition-all hover:bg-gray-50 dark:hover:bg-gray-700/50
                                     ${isSelected
-                          ? 'border-indigo-600 bg-indigo-50/50'
-                          : 'border-gray-200'
+                          ? 'border-indigo-600 bg-indigo-50/50 dark:bg-indigo-900/30 dark:border-indigo-500'
+                          : 'border-gray-200 dark:border-gray-700 dark:bg-gray-800/50'
                         }
                                 `}
                     >
                       <div className={`
                                     w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0
-                                    ${isSelected ? 'border-indigo-600 bg-indigo-600' : 'border-gray-300'}
+                                    ${isSelected ? 'border-indigo-600 bg-indigo-600 dark:border-indigo-500 dark:bg-indigo-500' : 'border-gray-300 dark:border-gray-600'}
                                 `}>
                         {isSelected && <div className="w-2.5 h-2.5 bg-white rounded-full"></div>}
                       </div>
-                      <div className="text-gray-700 font-medium text-lg">
+                      <div className="text-gray-700 dark:text-gray-200 font-medium text-lg">
                         <MathRenderer text={optionContent} />
                       </div>
                     </div>

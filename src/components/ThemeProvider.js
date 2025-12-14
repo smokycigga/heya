@@ -186,9 +186,9 @@ const darkTheme = createTheme({
       contrastText: '#ffffff',
     },
     secondary: {
-      main: '#3b82f6',
-      light: '#60a5fa',
-      dark: '#2563eb',
+      main: '#2b5278',
+      light: '#3d6c97',
+      dark: '#1e3a56',
       contrastText: '#ffffff',
     },
     success: {
@@ -198,15 +198,15 @@ const darkTheme = createTheme({
       contrastText: '#ffffff',
     },
     info: {
-      main: '#3b82f6',
-      light: '#60a5fa',
-      dark: '#2563eb',
+      main: '#22c55e',
+      light: '#4ade80',
+      dark: '#16a34a',
       contrastText: '#ffffff',
     },
     warning: {
-      main: '#f59e0b',
-      light: '#fbbf24',
-      dark: '#d97706',
+      main: '#e8b03e',
+      light: '#f5c66b',
+      dark: '#c99222',
       contrastText: '#000000',
     },
     error: {
@@ -216,14 +216,14 @@ const darkTheme = createTheme({
       contrastText: '#ffffff',
     },
     background: {
-      default: '#0a0a0a',
-      paper: '#1a1a1a',
+      default: '#0e1621',
+      paper: '#17212b',
     },
     text: {
-      primary: '#ffffff',
-      secondary: '#a1a1aa',
+      primary: '#f1f5f9',
+      secondary: '#8a9aa9',
     },
-    divider: 'rgba(255, 255, 255, 0.12)',
+    divider: '#131a24',
     action: {
       hover: 'rgba(255, 255, 255, 0.08)',
       selected: 'rgba(255, 255, 255, 0.12)',
@@ -283,8 +283,8 @@ const darkTheme = createTheme({
     MuiCard: {
       styleOverrides: {
         root: {
-          backgroundColor: '#1a1a1a',
-          borderColor: '#262626',
+          backgroundColor: '#17212b',
+          borderColor: '#1e2a36',
           border: '1px solid rgba(255, 255, 255, 0.08)',
           transition: 'all 0.3s ease',
           '&:hover': {
@@ -297,7 +297,7 @@ const darkTheme = createTheme({
     MuiPaper: {
       styleOverrides: {
         root: {
-          backgroundColor: '#1a1a1a',
+          backgroundColor: '#17212b',
           backgroundImage: 'none',
           transition: 'background-color 0.3s ease',
         },
@@ -379,7 +379,7 @@ const darkTheme = createTheme({
     MuiDialog: {
       styleOverrides: {
         paper: {
-          backgroundColor: '#1a1a1a',
+          backgroundColor: '#17212b',
           backgroundImage: 'none',
         },
       },
@@ -388,8 +388,17 @@ const darkTheme = createTheme({
 });
 
 export default function MaterialThemeProvider({ children }) {
-  const { theme } = useTheme();
-  const muiTheme = theme === 'dark' ? darkTheme : lightTheme;
+  const { theme, resolvedTheme } = useTheme();
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // During SSR or before mount, use a default theme to match server-side rendering
+  // (Assuming your app defaults to dark mode server-side via layout.js)
+  const currentTheme = mounted ? (theme === 'system' ? resolvedTheme : theme) : 'dark';
+  const muiTheme = currentTheme === 'dark' ? darkTheme : lightTheme;
 
   return (
     <ThemeProvider theme={muiTheme}>

@@ -142,6 +142,8 @@ class Task(Base):
     due_date = Column(DateTime(timezone=True), nullable=True)
     completed_at = Column(DateTime(timezone=True), nullable=True)
     
+    voice_script = Column(Text, nullable=True) # Level 6: Audio Briefing
+    
     status = Column(String, default='todo') # todo, in_progress, done, backlog
     
     created_at = Column(DateTime(timezone=True), server_default=func.now())

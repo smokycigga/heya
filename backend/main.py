@@ -2,7 +2,7 @@ from fastapi import FastAPI, Depends, HTTPException, status, WebSocket, WebSocke
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
-from sqlalchemy.sql.expression import func
+from sqlalchemy.sql.expression import func, desc
 from typing import List, Dict
 import random
 import uuid
@@ -11,10 +11,32 @@ import json
 import re
 
 import models, database, schemas, personalization, exam_config, auth
+from dotenv import load_dotenv
+
+load_dotenv()
 
 models.Base.metadata.create_all(bind=database.engine)
 
 app = FastAPI(title="Exam Generator Backend")
+
+# --- Autonomous Agent (Level 2) ---
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
+from autonomous_agent import StudyDirector
+from datetime import datetime
+
+@app.on_event("startup")
+async def start_autonomous_agent():
+    scheduler = AsyncIOScheduler()
+    agent = StudyDirector()
+    
+    # Run daily planning every day at 6 AM
+    scheduler.add_job(agent.run_daily_planning, 'cron', hour=6, minute=0)
+    
+    # FOR DEMO: Run it 5 seconds after startup so user sees it working immediately
+    scheduler.add_job(agent.run_daily_planning, 'date', run_date=datetime.now() + timedelta(seconds=5))
+    
+    scheduler.start()
+    print("✅ Autonomous Agent (Level 2) initialized & scheduled.")
 
 app.add_middleware(
     CORSMiddleware,
@@ -76,7 +98,65 @@ async def websocket_endpoint(websocket: WebSocket, user_id: int):
     except WebSocketDisconnect:
         manager.disconnect(websocket, user_id)
 
+
 # Auth Endpoints
+import requests
+from fastapi.responses import RedirectResponse
+import os
+
+# GOOGLE AUTH CONFIG (Should be in env vars, using placeholders for now if not set)
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "YOUR_GOOGLE_CLIENT_ID")
+GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "YOUR_GOOGLE_CLIENT_SECRET")
+GOOGLE_REDIRECT_URI = "http://localhost:8000/auth/google/callback"
+
+@app.get("/auth/google/login")
+def login_google():
+    return RedirectResponse(
+        f"https://accounts.google.com/o/oauth2/auth?response_type=code&client_id={GOOGLE_CLIENT_ID}&redirect_uri={GOOGLE_REDIRECT_URI}&scope=openid%20profile%20email&access_type=offline"
+    )
+
+@app.get("/auth/google/callback")
+def auth_google_callback(code: str, db: Session = Depends(get_db)):
+    token_url = "https://accounts.google.com/o/oauth2/token"
+    data = {
+        "code": code,
+        "client_id": GOOGLE_CLIENT_ID,
+        "client_secret": GOOGLE_CLIENT_SECRET,
+        "redirect_uri": GOOGLE_REDIRECT_URI,
+        "grant_type": "authorization_code",
+    }
+    response = requests.post(token_url, data=data)
+    access_token = response.json().get("access_token")
+    
+    if not access_token:
+        raise HTTPException(status_code=400, detail="Failed to retrieve access token from Google")
+    
+    # Get user info
+    user_info = requests.get("https://www.googleapis.com/oauth2/v1/userinfo", headers={"Authorization": f"Bearer {access_token}"}).json()
+    email = user_info.get("email")
+    name = user_info.get("name")
+    
+    # Check/Create user
+    user = db.query(models.User).filter(models.User.email == email).first()
+    if not user:
+        # Create user with random password
+        import secrets
+        random_password = secrets.token_urlsafe(16)
+        hashed_password = auth.get_password_hash(random_password)
+        user = models.User(email=email, full_name=name, hashed_password=hashed_password)
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+    
+    # Create App JWT
+    access_token_expires = timedelta(minutes=auth.ACCESS_TOKEN_EXPIRE_MINUTES)
+    app_token = auth.create_access_token(
+        data={"sub": user.email}, expires_delta=access_token_expires
+    )
+    
+    # Redirect to frontend
+    return RedirectResponse(f"http://localhost:3000/auth/callback?token={app_token}")
+
 @app.post("/register", response_model=schemas.UserResponse)
 def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
     db_user = db.query(models.User).filter(models.User.email == user.email).first()
@@ -138,6 +218,12 @@ def generate_test(request: schemas.TestRequest, db: Session = Depends(get_db), c
         "questions": selected_questions
     }
 
+# New Endpoint for Agentic Tasks to load their questions
+@app.post("/api/questions/batch")
+def get_questions_batch(ids: List[int], db: Session = Depends(get_db)):
+    questions = db.query(models.Question).filter(models.Question.id.in_(ids)).all()
+    return questions
+
 @app.post("/submit_test", response_model=schemas.TestResult)
 async def submit_test(submission: schemas.TestSubmission, db: Session = Depends(get_db), current_user: models.User = Depends(auth.get_current_user)):
     # Verify submission user matches token user (optional but good practice)
@@ -175,10 +261,12 @@ async def submit_test(submission: schemas.TestSubmission, db: Session = Depends(
         if match:
             correct_content = match.group(1).strip()
         
-        # Normalize for comparison - remove whitespace, backslashes, $
+        # Normalize for comparison - remove whitespace, backslashes, $, and HTML tags
         def normalize(s):
             if not s:
                 return ""
+            # Strip HTML tags
+            s = re.sub(r'<[^>]+>', '', s)
             return re.sub(r'[\s\\$]+', '', s).lower()
         
         norm_correct = normalize(correct_content)
@@ -1026,8 +1114,219 @@ def delete_task(task_id: int, db: Session = Depends(get_db), current_user: model
     db.commit()
     return {"ok": True}
 
+@app.get("/api/study-stats")
+def get_study_stats(db: Session = Depends(get_db), current_user: models.User = Depends(auth.get_current_user)):
+    """
+    Get aggregated study statistics: streak, active days, activity history.
+    Activity is defined as:
+    1. Completing a Task (status='done')
+    2. Submitting a Test Attempt
+    """
+    from datetime import datetime, timedelta, date
+    
+    # 1. Fetch dates of activity
+    # Tasks
+    completed_tasks = db.query(models.Task.scheduled_date).filter(
+        models.Task.user_id == current_user.id,
+        models.Task.status == 'done'
+    ).all()
+    
+    # Test Attempts
+    test_attempts = db.query(models.TestAttempt.created_at).filter(
+        models.TestAttempt.user_id == current_user.id
+    ).all()
+    
+    # Merge dates (convert to date objects)
+    activity_dates = set()
+    for t in completed_tasks:
+        if t.scheduled_date:
+            activity_dates.add(t.scheduled_date.date())
+            
+    for t in test_attempts:
+        if t.created_at:
+            activity_dates.add(t.created_at.date())
+            
+    sorted_dates = sorted(list(activity_dates), reverse=True)
+    
+    # 2. Calculate Streak
+    current_streak = 0
+    today = date.today()
+    
+    if sorted_dates:
+        # Check if today or yesterday is present to start counting
+        if today in activity_dates:
+            current_streak = 1
+            check_date = today - timedelta(days=1)
+        elif (today - timedelta(days=1)) in activity_dates:
+            current_streak = 1 # Streak is kept alive if yesterday was active
+            check_date = today - timedelta(days=2) # Start checking from day before yesterday
+        else:
+            current_streak = 0
+            check_date = today # Loop won't effectively run or just 0
+            
+        while check_date in activity_dates and current_streak > 0:
+            current_streak += 1
+            check_date -= timedelta(days=1)
+            
+    # 3. Active Days
+    active_days_count = len(activity_dates)
+    
+    # 4. Activity Today details
+    today_start = datetime.combine(today, datetime.min.time())
+    today_end = datetime.combine(today, datetime.max.time())
+    
+    questions_today = db.query(func.sum(models.TestAttempt.total_questions)).filter(
+        models.TestAttempt.user_id == current_user.id,
+        models.TestAttempt.created_at >= today_start,
+        models.TestAttempt.created_at <= today_end
+    ).scalar() or 0
+    
+    flashcards_today = 0 # Placeholder until flashcards are implemented
+    
+    # 5. Last Week Activity History (for chart)
+    # Format: [{"day": "Mon", "val": 10}, ...]
+    history = []
+    for i in range(6, -1, -1):
+        d = today - timedelta(days=i)
+        day_label = d.strftime("%b %d")
+        
+        # Count questions on this day
+        d_start = datetime.combine(d, datetime.min.time())
+        d_end = datetime.combine(d, datetime.max.time())
+        
+        q_count = db.query(func.sum(models.TestAttempt.total_questions)).filter(
+            models.TestAttempt.user_id == current_user.id,
+            models.TestAttempt.created_at >= d_start,
+            models.TestAttempt.created_at <= d_end
+        ).scalar() or 0
+        
+        history.append({"day": day_label, "val": q_count})
+        
+    return {
+        "streak": current_streak,
+        "active_days": active_days_count,
+        "activity_today": {
+            "questions": questions_today,
+            "flashcards": flashcards_today,
+            "goal_questions": 50 # Example goal
+        },
+        "history": history,
+        "active_dates": [d.isoformat() for d in sorted_dates] # For calendar
+    }
+
+
+@app.get("/api/leaderboard")
+def get_leaderboard(
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(auth.get_current_user)
+):
+    """
+    Returns the top 10 users based on total test scores.
+    """
+    # 1. Top 10 users
+    leaderboard_data = db.query(
+        models.User.id,
+        models.User.full_name,
+        models.User.email,
+        func.sum(models.TestAttempt.score).label("total_score"),
+        func.sum(models.TestAttempt.total_questions).label("questions_attempted")
+    ).join(models.TestAttempt, models.User.id == models.TestAttempt.user_id)\
+    .group_by(models.User.id)\
+    .order_by(desc("total_score"))\
+    .limit(10).all()
+    
+    result = []
+    current_user_in_top_10 = False
+    
+    avatars = ['🐸', '🧙‍♂️', '🚀', '🐱', '🐶', '🦊', '🦁', '🐯', '🐨', '🐼']
+    
+    for idx, row in enumerate(leaderboard_data):
+        rank = idx + 1
+        name = row.full_name if row.full_name else row.email.split('@')[0]
+        # Mask name for privacy if not formatted
+        if '@' not in name:
+             handle = f"@{name.replace(' ', '_').lower()}"
+        else:
+             handle = f"@{name}"
+             
+        score = int(row.total_score) if row.total_score else 0
+        
+        questions = row.questions_attempted if row.questions_attempted else 0
+        minutes = questions * 2 # Proxy
+        hours = minutes // 60
+        mins = minutes % 60
+        time_str = f"{hours}h {mins}m"
+        
+        avatar = avatars[row.id % len(avatars)]
+        
+        is_me = (row.id == current_user.id)
+        if is_me:
+            current_user_in_top_10 = True
+            
+        result.append({
+            "id": row.id,
+            "name": "You" if is_me else handle,
+            "score": score,
+            "time": time_str,
+            "rank": rank,
+            "avatar": avatar
+        })
+
+    # If current user not in top 10, find their rank and add them
+    if not current_user_in_top_10:
+        user_stats = db.query(
+            func.sum(models.TestAttempt.score).label("total_score"),
+            func.sum(models.TestAttempt.total_questions).label("questions_attempted")
+        ).filter(models.TestAttempt.user_id == current_user.id).first()
+        
+        my_score = int(user_stats.total_score) if (user_stats and user_stats.total_score) else 0
+        my_questions = user_stats.questions_attempted if (user_stats and user_stats.questions_attempted) else 0
+        
+        # Calculate Rank
+        subquery = db.query(
+            models.TestAttempt.user_id,
+            func.sum(models.TestAttempt.score).label("total_score")
+        ).group_by(models.TestAttempt.user_id).subquery()
+        
+        better_users_count = db.query(subquery).filter(subquery.c.total_score > my_score).count()
+        my_rank = better_users_count + 1
+        
+        minutes = my_questions * 2
+        hours = minutes // 60
+        mins = minutes % 60
+        time_str = f"{hours}h {mins}m"
+        
+        avatar = avatars[current_user.id % len(avatars)]
+        
+        result.append({
+            "id": current_user.id,
+            "name": "You",
+            "score": my_score,
+            "time": time_str,
+            "rank": my_rank,
+            "avatar": avatar
+        })
+        
+    return result
+
+
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
 
 
+# Level 7: Socratic Tutor Endpoint
+from pydantic import BaseModel
+
+class ChatRequest(BaseModel):
+    user_id: int
+    question_context: dict
+    chat_history: list
+    user_message: str
+
+@app.post("/api/tutor/chat")
+async def chat_with_tutor(request: ChatRequest):
+    from autonomous_agent import TutorAgent
+    agent = TutorAgent()
+    response = await agent.chat(request.question_context, request.chat_history, request.user_message)
+    return {"response": response}

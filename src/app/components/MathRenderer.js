@@ -218,34 +218,110 @@ const MathRenderer = ({ text }) => {
     }
 };
 
+// Main render function for mixed content
 function renderMixedContent(text) {
+    if (!text) return null;
+
+    // Normalize \( ... \) to $ ... $ and \[ ... \] to $$ ... $$
+    let normalizedText = text.replace(/\\\(([\s\S]+?)\\\)/g, '$$$1$$');
+    normalizedText = normalizedText.replace(/\\\[([\s\S]+?)\\\]/g, '$$$$$1$$$$');
+
     const parts = [];
     let key = 0;
 
-    // Handle display math ($$...$$) first
-    // Use [\s\S] to match newlines inside math blocks
-    const displayMathRegex = /\$\$([\s\S]+?)\$\$/g;
+    // Step 1: Split by Display Math ($$...$$)
+    const displayRegex = /\$\$([\s\S]+?)\$\$/g;
     let lastIndex = 0;
     let match;
-    let hasDisplayMath = false;
 
-    while ((match = displayMathRegex.exec(text)) !== null) {
-        hasDisplayMath = true;
-
+    while ((match = displayRegex.exec(normalizedText)) !== null) {
         if (match.index > lastIndex) {
-            const beforeText = text.substring(lastIndex, match.index);
-            parts.push(...renderInlineContent(beforeText, key));
+            const textChunk = normalizedText.substring(lastIndex, match.index);
+            parts.push(...processInlineAndRaw(textChunk, key));
+            key += 1000;
+        }
+
+        const mathContent = fixLatexSyntax(match[1]);
+        parts.push(
+            <div key={key++} className="math-block my-4 overflow-x-auto">
+                <BlockMath math={mathContent} renderError={(e) => <span className="text-red-500 font-mono text-xs">{match[1]}</span>} />
+            </div>
+        );
+
+        lastIndex = match.index + match[0].length;
+    }
+
+    if (lastIndex < normalizedText.length) {
+        const textChunk = normalizedText.substring(lastIndex);
+        parts.push(...processInlineAndRaw(textChunk, key));
+    }
+
+    return parts;
+}
+
+// Step 2: Process Text chunks for Inline Math ($...$) AND Raw Latex (\begin...)
+function processInlineAndRaw(text, startKey) {
+    const parts = [];
+    let key = startKey;
+
+    // We search for Inline Math ($...$) FIRST. 
+    // This allows \begin inside $...$ to remain as inline math.
+    // [^\$]+ ensures we don't accidentally match across multiple math segments if one is unclosed, 
+    // though strict latex usually allows escaped $. We stick to the simple regex that worked before.
+    const inlineRegex = /\$([^\$]+?)\$/g;
+
+    let lastIndex = 0;
+    let match;
+
+    while ((match = inlineRegex.exec(text)) !== null) {
+        if (match.index > lastIndex) {
+            const beforeMath = text.substring(lastIndex, match.index);
+            parts.push(...processRawLatex(beforeMath, key));
             key += 100;
         }
 
-        const rawMath = match[1];
-        const fixedMath = fixLatexSyntax(rawMath);
+        const mathContent = fixLatexSyntax(match[1]);
+        parts.push(
+            <span key={key++} className="inline-math">
+                <InlineMath math={mathContent} renderError={(e) => <span className="text-gray-600 font-serif italic">{match[1]}</span>} />
+            </span>
+        );
 
+        lastIndex = match.index + match[0].length;
+    }
+
+    if (lastIndex < text.length) {
+        const remaining = text.substring(lastIndex);
+        parts.push(...processRawLatex(remaining, key));
+    }
+
+    return parts;
+}
+
+// Step 3: Process remaining text for Raw Latex Blocks AND Markdown Styles (**bold**, *italic*)
+function processRawLatex(text, startKey) {
+    const parts = [];
+    let key = startKey;
+
+    // Regex for \begin{env}...\end{env}
+    // Captures: 1=env name
+    const rawLatexRegex = /\\begin\{([a-zA-Z]+)\*?\}[\s\S]*?\\end\{\1\*?\}/g;
+
+    let lastIndex = 0;
+    let match;
+
+    while ((match = rawLatexRegex.exec(text)) !== null) {
+        if (match.index > lastIndex) {
+            const plainText = text.substring(lastIndex, match.index);
+            parts.push(...processMarkdown(plainText, key));
+            key += 100;
+        }
+
+        const mathContent = fixLatexSyntax(match[0]);
+        // Render raw latex blocks found in text as Display Math
         parts.push(
             <div key={key++} className="math-block my-4 overflow-x-auto">
-                <BlockMath math={fixedMath} renderError={(error) => {
-                    return <span className="text-red-500 font-mono text-xs block">{rawMath}</span>;
-                }} />
+                <BlockMath math={mathContent} renderError={(e) => <span className="text-red-500 font-mono text-xs">{match[0]}</span>} />
             </div>
         );
 
@@ -253,59 +329,65 @@ function renderMixedContent(text) {
     }
 
     if (lastIndex < text.length) {
-        parts.push(...renderInlineContent(text.substring(lastIndex), key));
-    }
-
-    if (!hasDisplayMath) {
-        return renderInlineContent(text, 0);
+        parts.push(...processMarkdown(text.substring(lastIndex), key));
     }
 
     return parts;
 }
 
-function renderInlineContent(text, startKey) {
+// Step 4: Simple Markdown Processor for **bold** and *italic*
+function processMarkdown(text, startKey) {
     const parts = [];
-    let currentText = text;
     let key = startKey;
 
-    // Normalize delimiters: \(...\) -> $...$ 
-    currentText = currentText.replace(/\\\(([\s\S]+?)\\\)/g, '$$$1$$');
-    currentText = currentText.replace(/\\\[([\s\S]+?)\\\]/g, '$$$$$$1$$$$');
+    if (!text) return parts;
 
-    const inlineMathRegex = /\$([^\$]+?)\$/g;
+    // Split by **...** for bold
+    const boldRegex = /\*\*([^\*]+?)\*\*/g;
     let lastIndex = 0;
     let match;
-    let hasInlineMath = false;
 
-    while ((match = inlineMathRegex.exec(currentText)) !== null) {
-        hasInlineMath = true;
+    while ((match = boldRegex.exec(text)) !== null) {
         if (match.index > lastIndex) {
-            const beforeText = currentText.substring(lastIndex, match.index);
-            parts.push(<span key={key++} dangerouslySetInnerHTML={{ __html: beforeText }} />);
+            // Process non-bold text for italics
+            parts.push(...processItalic(text.substring(lastIndex, match.index), key));
+            key += 10;
         }
 
-        const rawMath = match[1];
-        const fixedMath = fixLatexSyntax(rawMath);
-
-        parts.push(
-            <span key={key++} className="inline-math">
-                <InlineMath math={fixedMath} renderError={(error) => {
-                    // Subtle fallback for inline math
-                    return <span className="text-gray-600 font-serif italic" title={error.message}>{rawMath}</span>;
-                }} />
-            </span>
-        );
-
+        // Bold text
+        parts.push(<strong key={key++} className="font-bold">{match[1]}</strong>);
         lastIndex = match.index + match[0].length;
     }
 
-    if (lastIndex < currentText.length) {
-        const remainingText = currentText.substring(lastIndex);
-        parts.push(<span key={key++} dangerouslySetInnerHTML={{ __html: remainingText }} />);
+    if (lastIndex < text.length) {
+        parts.push(...processItalic(text.substring(lastIndex), key));
     }
 
-    if (!hasInlineMath) {
-        return [<span key={key} dangerouslySetInnerHTML={{ __html: currentText }} />];
+    return parts;
+}
+
+// Step 5: Process *italic*
+function processItalic(text, startKey) {
+    const parts = [];
+    let key = startKey;
+
+    if (!text) return parts;
+
+    const italicRegex = /\*([^\*]+?)\*/g;
+    let lastIndex = 0;
+    let match;
+
+    while ((match = italicRegex.exec(text)) !== null) {
+        if (match.index > lastIndex) {
+            parts.push(<span key={key++} dangerouslySetInnerHTML={{ __html: text.substring(lastIndex, match.index) }} />);
+        }
+
+        parts.push(<em key={key++} className="italic">{match[1]}</em>);
+        lastIndex = match.index + match[0].length;
+    }
+
+    if (lastIndex < text.length) {
+        parts.push(<span key={key++} dangerouslySetInnerHTML={{ __html: text.substring(lastIndex) }} />);
     }
 
     return parts;

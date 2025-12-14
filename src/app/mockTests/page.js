@@ -375,7 +375,7 @@ export default function CreateMockTest() {
 
   // Clean Card Component for consistent styling
   const CleanCard = ({ children, className = "" }) => (
-    <div className={`bg-white p-6 md:p-8 rounded-3xl border border-gray-100 shadow-[0_2px_10px_rgba(0,0,0,0.02)] ${className}`}>
+    <div className={`bg-card p-6 md:p-8 rounded-3xl border border-border shadow-[0_2px_10px_rgba(0,0,0,0.02)] ${className}`}>
       {children}
     </div>
   );
@@ -442,15 +442,15 @@ export default function CreateMockTest() {
   }
 
   return (
-    <div className="flex min-h-screen bg-[#F9FAFB]">
+    <div className="flex min-h-screen bg-background">
       <Sidebar />
 
       <main className="flex-1 ml-16 lg:ml-64 p-6 lg:p-12 transition-all duration-300 max-w-[1600px] mx-auto">
         <header className="mb-10">
-          <h1 className="text-3xl font-extrabold text-[#111827] tracking-tight mb-2">
+          <h1 className="text-3xl font-extrabold text-foreground tracking-tight mb-2">
             New Assessment
           </h1>
-          <p className="text-gray-500 font-medium text-lg">
+          <p className="text-muted-foreground font-medium text-lg">
             Customize your practice session or full mock exam.
           </p>
         </header>
@@ -469,8 +469,8 @@ export default function CreateMockTest() {
                 >
                   <div
                     className={`relative p-6 md:p-8 rounded-[1.8rem] border transition-all duration-200 flex flex-col md:flex-row gap-6 ${data.selected
-                      ? 'bg-white border-green-500 shadow-md ring-1 ring-green-500/20'
-                      : 'bg-white border-gray-100 opacity-70 hover:opacity-100 hover:border-gray-200'
+                      ? 'bg-card border-green-500 shadow-md ring-1 ring-green-500/20'
+                      : 'bg-card border-border opacity-70 hover:opacity-100 hover:border-border'
                       }`}
                   >
                     <div className="flex items-center justify-between w-full">
@@ -486,8 +486,8 @@ export default function CreateMockTest() {
                           {subject === 'Mathematics' && <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>}
                         </div>
                         <div>
-                          <h3 className={`text-xl font-bold ${data.selected ? 'text-[#111827]' : 'text-gray-500'}`}>{subject}</h3>
-                          <p className="text-sm text-gray-400 font-medium">Core Subject</p>
+                          <h3 className={`text-xl font-bold ${data.selected ? 'text-foreground' : 'text-muted-foreground'}`}>{subject}</h3>
+                          <p className="text-sm text-muted-foreground font-medium">Core Subject</p>
                         </div>
                       </div>
 
@@ -498,10 +498,10 @@ export default function CreateMockTest() {
                     </div>
 
                     {data.selected && (
-                      <div className="mt-6 md:mt-0 md:ml-auto w-full md:w-1/3 pt-6 md:pt-0 border-t md:border-t-0 md:border-l border-gray-100 md:pl-8">
+                      <div className="mt-6 md:mt-0 md:ml-auto w-full md:w-1/3 pt-6 md:pt-0 border-t md:border-t-0 md:border-l border-border md:pl-8">
                         <div className="flex justify-between items-center mb-3">
-                          <span className="text-sm font-semibold text-gray-500">Count</span>
-                          <span className="text-sm font-bold text-gray-900">{data.questions}</span>
+                          <span className="text-sm font-semibold text-muted-foreground">Count</span>
+                          <span className="text-sm font-bold text-foreground">{data.questions}</span>
                         </div>
                         <input
                           type="range"
@@ -530,8 +530,8 @@ export default function CreateMockTest() {
                 <div className="relative z-10 h-full flex flex-col">
                   <div className="flex items-center justify-between mb-auto pb-4">
                     <div>
-                      <h3 className="text-xl font-extrabold text-[#111827]">Duration</h3>
-                      <span className="text-xs font-medium text-gray-400">Select test length</span>
+                      <h3 className="text-xl font-extrabold text-foreground">Duration</h3>
+                      <span className="text-xs font-medium text-muted-foreground">Select test length</span>
                     </div>
                     <div className="text-orange-500">
                       <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -540,14 +540,14 @@ export default function CreateMockTest() {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 bg-gray-50/80 p-1.5 rounded-2xl border border-gray-100">
+                  <div className="flex items-center justify-between gap-2 bg-muted/50 p-1.5 rounded-2xl border border-border">
                     {['15min', '30min', '1hour', '3hours'].map((d) => (
                       <button
                         key={d}
                         onClick={() => setDuration(d)}
                         className={`flex-1 py-3 rounded-xl text-sm font-bold transition-all duration-200 ${duration === d
-                          ? 'bg-[#111827] text-white shadow-lg shadow-gray-900/10'
-                          : 'bg-transparent text-gray-400 hover:bg-white hover:text-gray-600 hover:shadow-sm'
+                          ? 'bg-foreground text-background shadow-lg shadow-gray-900/10'
+                          : 'bg-transparent text-muted-foreground hover:bg-card hover:text-foreground hover:shadow-sm'
                           }`}
                       >
                         {d.replace('min', 'm').replace('hour', 'h').replace('hours', 'hs')}
@@ -566,8 +566,8 @@ export default function CreateMockTest() {
                 <div className="relative z-10 h-full flex flex-col">
                   <div className="flex items-center justify-between mb-auto pb-4">
                     <div>
-                      <h3 className="text-xl font-extrabold text-[#111827]">Difficulty</h3>
-                      <span className="text-xs font-medium text-gray-400">Select intensity</span>
+                      <h3 className="text-xl font-extrabold text-foreground">Difficulty</h3>
+                      <span className="text-xs font-medium text-muted-foreground">Select intensity</span>
                     </div>
                     <div className="flex items-center justify-center w-10 h-10 rounded-full bg-green-50 text-green-600">
                       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -586,7 +586,7 @@ export default function CreateMockTest() {
                           onClick={() => setDifficultyLevel(l)}
                           className={`flex-1 py-3 text-sm font-bold rounded-xl border transition-all duration-200 ${isActive
                             ? 'bg-green-500 border-green-500 text-white shadow-lg shadow-green-500/20'
-                            : 'bg-white border-gray-100 text-gray-500 hover:border-gray-200 hover:bg-gray-50'
+                            : 'bg-card border-border text-muted-foreground hover:border-border hover:bg-muted'
                             }`}
                         >
                           {level}
@@ -603,12 +603,12 @@ export default function CreateMockTest() {
           <div className="xl:col-span-4">
             <div className="sticky top-8">
               <CleanCard className="border-t-4 border-t-green-500 shadow-xl shadow-green-500/5">
-                <h3 className="text-xl font-extrabold text-[#111827] mb-6">Summary</h3>
+                <h3 className="text-xl font-extrabold text-foreground mb-6">Summary</h3>
 
                 <div className="space-y-4 mb-8">
-                  <div className="flex justify-between items-center pb-4 border-b border-gray-50">
-                    <span className="text-gray-500 font-medium">Total Questions</span>
-                    <span className="text-2xl font-bold text-[#111827]">{getTotalQuestions()}</span>
+                  <div className="flex justify-between items-center pb-4 border-b border-border">
+                    <span className="text-muted-foreground font-medium">Total Questions</span>
+                    <span className="text-2xl font-bold text-foreground">{getTotalQuestions()}</span>
                   </div>
 
                   {/* Pie Chart for Subject Distribution */}
