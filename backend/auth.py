@@ -10,7 +10,7 @@ import models, database
 # Configuration
 SECRET_KEY = "YOUR_SUPER_SECRET_KEY_CHANGE_THIS_IN_PROD"
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 30
+ACCESS_TOKEN_EXPIRE_MINUTES = 1440  # 24 hours
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
@@ -41,11 +41,17 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         email: str = payload.get("sub")
         if email is None:
+            print("Auth Error: Token payload missing 'sub' (email)")
             raise credentials_exception
-    except JWTError:
+    except jwt.ExpiredSignatureError:
+        print("Auth Error: Token has expired")
+        raise credentials_exception
+    except JWTError as e:
+        print(f"Auth Error: JWT validation failed - {str(e)}")
         raise credentials_exception
         
     user = db.query(models.User).filter(models.User.email == email).first()
     if user is None:
+        print(f"Auth Error: User with email {email} not found in DB")
         raise credentials_exception
     return user

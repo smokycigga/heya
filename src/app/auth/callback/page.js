@@ -15,21 +15,12 @@ function CallbackContent() {
         if (token) {
             localStorage.setItem('token', token);
 
-            const verifyAndRedirect = async () => {
-                try {
-                    await checkAuth();
-                    router.push('/dashboard');
-                } catch (error) {
-                    console.error("Auth verification failed", error);
-                    router.push('/login?error=auth_failed');
-                }
-            };
-
-            verifyAndRedirect();
+            // Fire and forget - AuthProvider handles the fetch and state update
+            // We reset loading state in checkAuth so Dashboard will wait
+            checkAuth();
+            router.push('/dashboard');
         } else {
-            // If no token found immediately, wait a brief moment as standard behavior in some flows, 
-            // but usually it's instant. If missing, error out.
-            // router.push('/login?error=no_token');
+            // Handle no token case
         }
     }, [router, searchParams, checkAuth]);
 

@@ -394,29 +394,29 @@ export default function CreateMockTest() {
 
   if (testCreated && testData) {
     return (
-      <div className="flex min-h-screen bg-[#F9FAFB]">
+      <div className="flex min-h-screen bg-background dark:bg-background">
         <Sidebar />
         <main className="flex-1 ml-16 lg:ml-64 p-8 flex items-center justify-center">
           <div className="max-w-xl w-full">
             <CleanCard className="text-center py-12 px-8 border-t-4 border-t-green-500">
-              <div className="w-20 h-20 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-6">
-                <svg className="w-10 h-10 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <div className="w-20 h-20 bg-green-50 dark:bg-green-900/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                <svg className="w-10 h-10 text-green-600 dark:text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                 </svg>
               </div>
-              <h1 className="text-3xl font-extrabold text-[#111827] mb-3">Assessment Ready</h1>
-              <p className="text-gray-500 mb-8 leading-relaxed">
+              <h1 className="text-3xl font-extrabold text-foreground mb-3">Assessment Ready</h1>
+              <p className="text-muted-foreground mb-8 leading-relaxed">
                 We've generated a personalized test based on your selection.
               </p>
 
               <div className="grid grid-cols-2 gap-4 mb-10">
-                <div className="p-4 bg-gray-50 rounded-2xl border border-gray-100">
-                  <span className="block text-2xl font-bold text-[#111827]">{testData.totalQuestions}</span>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">Questions</span>
+                <div className="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-2xl border border-gray-100 dark:border-gray-700">
+                  <span className="block text-2xl font-bold text-foreground">{testData.totalQuestions}</span>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Questions</span>
                 </div>
-                <div className="p-4 bg-gray-50 rounded-2xl border border-gray-100">
-                  <span className="block text-2xl font-bold text-[#111827]">{testData.timeLimit}</span>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">Minutes</span>
+                <div className="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-2xl border border-gray-100 dark:border-gray-700">
+                  <span className="block text-2xl font-bold text-foreground">{testData.timeLimit}</span>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Minutes</span>
                 </div>
               </div>
 
@@ -429,7 +429,7 @@ export default function CreateMockTest() {
                 </button>
                 <button
                   onClick={() => setTestCreated(false)}
-                  className="w-full py-4 bg-white hover:bg-gray-50 text-gray-600 border border-gray-200 rounded-xl font-bold transition-all"
+                  className="w-full py-4 bg-white dark:bg-transparent hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 rounded-xl font-bold transition-all"
                 >
                   Configure New
                 </button>

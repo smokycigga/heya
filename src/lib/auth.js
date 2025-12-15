@@ -13,6 +13,9 @@ export function AuthProvider({ children }) {
     const checkAuth = async () => {
         if (typeof window === 'undefined') return;
 
+        // Reset loading state to ensure consumers wait for this new check
+        setIsLoaded(false);
+
         const token = localStorage.getItem('token');
         if (!token) {
             setUser(null);

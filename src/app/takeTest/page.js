@@ -782,8 +782,8 @@ export default function TakeTest() {
                 <QuestionRenderer
                   question={currentQuestion}
                   questionIndex={currentQuestionIndex}
-                  userAnswer={null}
-                  onAnswerChange={() => { }}
+                  userAnswer={userAnswers[currentQuestionIndex]}
+                  onAnswerChange={handleAnswerSelect}
                   isReviewMode={false}
                   onlyQuestion={true} // Special prop to render only question text if supported, otherwise renders full
                 />
@@ -1034,7 +1034,7 @@ export default function TakeTest() {
                     handleSubmitTest();
                   }}
                   disabled={isLoading}
-                  className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold transition-all shadow-lg shadow-emerald-900/20 disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="w-full py-3.5 bg-green-500 hover:bg-green-600 text-white rounded-xl font-bold transition-all shadow-lg shadow-green-900/20 disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {isLoading ? (
                     <>

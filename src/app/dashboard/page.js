@@ -219,7 +219,7 @@ function DailyTaskCard({ userId, router }) {
 }
 
 export default function Dashboard() {
-    const { isLoaded, userId } = useAuth();
+    const { isLoaded, userId, user } = useAuth();
     const [testResults, setTestResults] = useState([]);
     const [loading, setLoading] = useState(true);
     const router = useRouter();
@@ -333,7 +333,7 @@ export default function Dashboard() {
                 <header className="mb-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
                         <h1 className="text-3xl font-extrabold text-foreground tracking-tight mb-2">
-                            Hello, Student!
+                            Hello, {user?.full_name ? user.full_name.split(' ')[0] : 'Student'}!
                         </h1>
                         <p className="text-muted-foreground font-medium">
                             Nice to have you back. Let's continue learning!
