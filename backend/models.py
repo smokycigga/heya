@@ -12,6 +12,11 @@ class User(Base):
     full_name = Column(String, nullable=True)
     preferences = Column(JSON, default={}) # e.g. {"target_exam": "JEE Main"}
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+    
+    # Waitlist management
+    user_number = Column(Integer, unique=True, index=True)  # Registration order (1, 2, 3...)
+    is_active = Column(Boolean, default=True)  # True if user can access platform
+    waitlist_position = Column(Integer, nullable=True)  # Position in waitlist if not active
 
     attempts = relationship("TestAttempt", back_populates="user")
     mastery = relationship("UserMastery", back_populates="user")
@@ -51,6 +56,7 @@ class TestAttempt(Base):
     total_questions = Column(Integer, default=0)
     correct_count = Column(Integer, default=0)
     incorrect_count = Column(Integer, default=0)
+    time_taken = Column(Integer, default=0) # Added: Time taken in seconds
     details = Column(JSON, default=[])
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 

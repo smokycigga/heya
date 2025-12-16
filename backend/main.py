@@ -9,15 +9,20 @@ import uuid
 from datetime import timedelta
 import json
 import re
+import os
 
 import models, database, schemas, personalization, exam_config, auth
 from dotenv import load_dotenv
+from rate_limiter import RateLimitMiddleware
 
 load_dotenv()
 
 models.Base.metadata.create_all(bind=database.engine)
 
 app = FastAPI(title="Exam Generator Backend")
+
+# Add Rate Limiting (must be added before CORS)
+app.add_middleware(RateLimitMiddleware)
 
 # --- Autonomous Agent (Level 2) ---
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
@@ -40,9 +45,9 @@ async def start_autonomous_agent():
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=os.getenv("ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(","),
     allow_credentials=True,
-    allow_methods=["*"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
 
@@ -159,14 +164,37 @@ def auth_google_callback(code: str, db: Session = Depends(get_db)):
 
 @app.post("/register", response_model=schemas.UserResponse)
 def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
+    # Check if email already exists
     db_user = db.query(models.User).filter(models.User.email == user.email).first()
     if db_user:
         raise HTTPException(status_code=400, detail="Email already registered")
+    
+    # Get current user count to determine user number
+    current_user_count = db.query(models.User).count()
+    user_number = current_user_count + 1
+    
+    # Determine if user gets access or goes to waitlist
+    CAPACITY_LIMIT = 1000
+    is_active = user_number <= CAPACITY_LIMIT
+    waitlist_position = None if is_active else (user_number - CAPACITY_LIMIT)
+    
+    # Create user
     hashed_password = auth.get_password_hash(user.password)
-    db_user = models.User(email=user.email, hashed_password=hashed_password, full_name=user.full_name)
+    db_user = models.User(
+        email=user.email,
+        hashed_password=hashed_password,
+        full_name=user.full_name,
+        user_number=user_number,
+        is_active=is_active,
+        waitlist_position=waitlist_position
+    )
+    
     db.add(db_user)
     db.commit()
     db.refresh(db_user)
+    
+    print(f"New user registered: #{user_number}, Active: {is_active}, Waitlist: {waitlist_position}")
+    
     return db_user
 
 @app.post("/token", response_model=schemas.Token)
@@ -195,23 +223,49 @@ def generate_test(request: schemas.TestRequest, db: Session = Depends(get_db), c
     
     selected_questions = []
     
-    if request.subject and request.subject != "Unknown":
+    # Check if this is a single-subject test or mixed/full exam
+    if request.subject and request.subject not in ["Unknown", ""]:
         # Single Subject Adaptive Generation
         selected_questions = personalization.get_adaptive_questions(
             db, user_id, request.subject, request.num_questions
         )
+        
+        # Fallback: If adaptive returns empty, get random questions
+        if not selected_questions:
+            print(f"Adaptive selection returned empty for subject {request.subject}, using random fallback")
+            selected_questions = db.query(models.Question).filter(
+                models.Question.subject == request.subject
+            ).order_by(func.random()).limit(request.num_questions).all()
     else:
-        # Full Exam Mode -> Use Exam Config
+        # Full Exam Mode / Mixed Test -> Use Exam Config
         config = exam_config.get_exam_config(request.exam_type)
         subjects_config = config["subjects"]
         
-        # Let's try to respect the config counts directly for "Full Exam" experience
-        for subject, count in subjects_config.items():
+        # For mixed tests, distribute questions across subjects
+        # If num_questions is specified, use that; otherwise use config
+        total_requested = request.num_questions if request.num_questions else sum(subjects_config.values())
+        
+        # Distribute questions proportionally across subjects
+        subject_list = list(subjects_config.keys())
+        questions_per_subject = max(1, total_requested // len(subject_list))
+        
+        for subject in subject_list:
             # Get adaptive questions for each subject
             sub_qs = personalization.get_adaptive_questions(
-                db, user_id, subject, count
+                db, user_id, subject, questions_per_subject
             )
+            
+            # Fallback for each subject
+            if not sub_qs:
+                print(f"Adaptive selection returned empty for subject {subject}, using random fallback")
+                sub_qs = db.query(models.Question).filter(
+                    models.Question.subject == subject
+                ).order_by(func.random()).limit(questions_per_subject).all()
+            
             selected_questions.extend(sub_qs)
+        
+        # Trim to exact count if needed
+        selected_questions = selected_questions[:total_requested]
             
     return {
         "test_id": str(uuid.uuid4()),
@@ -326,6 +380,7 @@ async def submit_test(submission: schemas.TestSubmission, db: Session = Depends(
         total_questions=len(submission.answers),
         correct_count=correct_count,
         incorrect_count=incorrect_count,
+        time_taken=submission.time_taken, # Added: Save time taken
         details=details
     )
     db.add(attempt)
@@ -545,6 +600,48 @@ async def get_coaching_advice(
         "stats": user_stats,
         "subject_analysis": subject_performance
     }
+
+@app.post("/api/reports/generate-weekly")
+async def generate_weekly_report_api(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(auth.get_current_user)
+):
+    """
+    Generate the weekly report card for the user.
+    """
+    from agentic_coach import generate_weekly_report
+    
+    # 1. Fetch Weekly Data (Last 7 Days)
+    week_ago = datetime.now() - timedelta(days=7)
+    recent_attempts = db.query(models.TestAttempt).filter(
+        models.TestAttempt.user_id == current_user.id,
+        models.TestAttempt.created_at >= week_ago
+    ).all()
+    
+    # Aggregate Stats
+    total_qs = sum(a.total_questions for a in recent_attempts)
+    total_correct = sum(a.correct_count for a in recent_attempts)
+    total_time_sec = sum(getattr(a, 'time_taken', 0) or 0 for a in recent_attempts)
+    
+    # Active Days
+    active_days = set()
+    for a in recent_attempts:
+        active_days.add(a.created_at.date())
+        
+    activity_data = {
+        "total_questions": total_qs,
+        "accuracy": (total_correct / total_qs * 100) if total_qs > 0 else 0,
+        "hours_spent": total_time_sec / 3600,
+        "active_days_count": len(active_days)
+    }
+    
+    # 2. Fetch User Profile (Strengths/Weaknesses)
+    user_stats = personalization.get_user_stats(db, current_user.id)
+    
+    # 3. Generate Report
+    report = await generate_weekly_report(user_stats, activity_data)
+    
+    return report
 
 
 def generate_comprehensive_advice(
@@ -819,7 +916,25 @@ async def get_99_plus_gap_analysis(
             avg_mastery = sum(m.mastery_level for m in subject_records) / len(subject_records)
             subject_scores[subject] = avg_mastery
         else:
-            subject_scores[subject] = 50  # Default
+            # Fallback: Calculate from recent test attempts if mastery is missing
+            attempts = db.query(models.TestAttempt).filter(
+                models.TestAttempt.user_id == current_user.id
+            ).order_by(models.TestAttempt.created_at.desc()).limit(5).all()
+            
+            if attempts:
+                # Estimate score based on overall performance if subject-specific details aren't strictly tagged
+                # This is a heuristic: (Score / Total Questions) * 100
+                total_percent = 0
+                count = 0
+                for a in attempts:
+                    if a.total_questions > 0:
+                        total_percent += (a.correct_count / a.total_questions) * 100
+                        count += 1
+                
+                estimated_score = total_percent / count if count > 0 else 0
+                subject_scores[subject] = estimated_score
+            else:
+                subject_scores[subject] = 0  # Default to 0 if absolutely no data
     
     gap_analysis = jee_analytics.calculate_99_plus_gap(subject_scores)
     

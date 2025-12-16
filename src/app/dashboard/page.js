@@ -25,6 +25,7 @@ import { useTheme } from '@mui/material/styles';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import Sidebar from "../components/sidebar";
 import UserAnalyticsDashboard from "../components/user-analytics-dashboard";
+import WaitlistPage from "../components/WaitlistPage";
 
 // --- LEVEL 3: AGENTIC TASK CARD ---
 function DailyTaskCard({ userId, router }) {
@@ -71,24 +72,71 @@ function DailyTaskCard({ userId, router }) {
         try {
             // 1. Extract QIDs from description: "[QIDS:1,2,3]"
             const match = dailyTask.description.match(/\[QIDS:([\d,]+)\]/);
-            if (!match) {
-                alert("This task has no attached questions. It might be a manual study task.");
-                setLoadingTask(false);
-                return;
+
+            let questions = [];
+
+            if (match) {
+                const qIds = match[1].split(',').map(Number);
+                console.log('Attempting to fetch questions with IDs:', qIds);
+
+                // 2. Batched Fetch of Question Content
+                try {
+                    const qRes = await fetch('http://localhost:8000/api/questions/batch', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${localStorage.getItem('token')}`
+                        },
+                        body: JSON.stringify(qIds)
+                    });
+
+                    if (qRes.ok) {
+                        questions = await qRes.json();
+                        console.log('Successfully fetched questions from batch endpoint:', questions.length);
+                    } else {
+                        console.warn('Batch endpoint failed with status:', qRes.status);
+                    }
+                } catch (batchError) {
+                    console.error('Error calling batch endpoint:', batchError);
+                }
+            } else {
+                console.log('No QIDs found in task description:', dailyTask.description);
             }
 
-            const qIds = match[1].split(',').map(Number);
+            // FALLBACK: If no QIDs or batch fetch failed, generate a fresh test for this subject
+            if (questions.length === 0) {
+                console.warn("Daily task has no attached questions. Attempting fallback generation...");
+                try {
+                    const fallbackRes = await fetch('http://localhost:8000/generate_test', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${localStorage.getItem('token')}`
+                        },
+                        body: JSON.stringify({
+                            subject: null, // null = mixed test from all subjects
+                            num_questions: 15,
+                            exam_type: "JEE Main"
+                        })
+                    });
 
-            // 2. Batched Fetch of Question Content
-            const qRes = await fetch('http://localhost:8000/api/questions/batch', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(qIds)
-            });
+                    if (fallbackRes.ok) {
+                        const data = await fallbackRes.json();
+                        console.log('Fallback response:', data);
+                        questions = data.questions || [];
+                        console.log('Questions from fallback:', questions.length);
+                    } else {
+                        const errorText = await fallbackRes.text();
+                        console.error('Fallback generation failed:', fallbackRes.status, errorText);
+                    }
+                } catch (fallbackError) {
+                    console.error('Error in fallback generation:', fallbackError);
+                }
+            }
 
-            if (qRes.ok) {
-                const questions = await qRes.json();
+            console.log('Final questions count:', questions.length);
 
+            if (questions.length > 0) {
                 // 3. Launch Test
                 localStorage.setItem('currentTest', JSON.stringify({
                     questions: questions,
@@ -99,11 +147,11 @@ function DailyTaskCard({ userId, router }) {
                 }));
                 router.push('/takeTest');
             } else {
-                alert("Failed to load questions for this task.");
+                alert("Could not load questions for this task. Please try again later.");
             }
 
         } catch (e) {
-            console.error(e);
+            console.error('Error in startDailyTask:', e);
             alert("Error starting daily task.");
         } finally {
             setLoadingTask(false);
@@ -140,80 +188,114 @@ function DailyTaskCard({ userId, router }) {
                 p: 4,
                 borderRadius: 4,
                 background: theme.palette.mode === 'dark'
-                    ? 'linear-gradient(135deg, #112520 0%, #0d1f1b 100%)'
-                    : 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)', // Green 500 to Green 600
-                border: theme.palette.mode === 'dark' ? '1px solid rgba(34, 197, 94, 0.3)' : 'none',
-                color: 'white',
+                    ? '#1e293b' // Dark slate for dark mode
+                    : '#ffffff',
+                border: theme.palette.mode === 'dark'
+                    ? '1px solid rgba(255, 255, 255, 0.1)'
+                    : '1px solid #f0fdf4', // Very subtle green border
                 boxShadow: theme.palette.mode === 'dark'
-                    ? '0 20px 40px -10px rgba(0, 0, 0, 0.5)'
-                    : '0 20px 40px -10px rgba(34, 197, 94, 0.4)', // Green shadow
+                    ? '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
+                    : '0 4px 6px -1px rgba(0, 0, 0, 0.05)',
                 mb: 6,
                 cursor: 'pointer',
-                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)'
+                transition: 'all 0.3s ease',
+                '&:hover': {
+                    transform: 'translateY(-2px)',
+                    boxShadow: theme.palette.mode === 'dark'
+                        ? '0 10px 15px -3px rgba(0, 0, 0, 0.2)'
+                        : '0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(34, 197, 94, 0.1)'
+                }
             }}
             onClick={startDailyTask}
         >
-            <Box sx={{ position: 'relative', zIndex: 10, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Box sx={{ position: 'relative', zIndex: 10, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexDirection: { xs: 'column', md: 'row' }, gap: 3 }}>
                 <Box>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1, opacity: 0.9 }}>
-                        <Box sx={{ p: 0.5, bgcolor: 'rgba(255,255,255,0.2)', borderRadius: 1 }}><Analytics fontSize="small" /></Box>
-                        <Typography variant="subtitle2" fontWeight="700" sx={{ letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-                            AI GENERATED FOR YOU
-                        </Typography>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
+                        <Box sx={{
+                            px: 1.5,
+                            py: 0.5,
+                            bgcolor: theme.palette.mode === 'dark' ? 'rgba(34, 197, 94, 0.2)' : '#dcfce7',
+                            color: theme.palette.mode === 'dark' ? '#4ade80' : '#15803d', // Darker green for text on light bg (Green 700)
+                            borderRadius: '100px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 0.5
+                        }}>
+                            <Analytics sx={{ fontSize: 16 }} />
+                            <Typography variant="caption" fontWeight="800" sx={{ letterSpacing: '0.05em', textTransform: 'uppercase' }}>
+                                AI GENERATED
+                            </Typography>
+                        </Box>
                     </Box>
-                    <Typography variant="h4" fontWeight="800" sx={{ mb: 1, textShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
+                    <Typography variant="h4" fontWeight="800" sx={{ mb: 1, color: theme.palette.text.primary, letterSpacing: '-0.02em' }}>
                         {dailyTask.title}
                     </Typography>
-                    <Typography variant="body1" sx={{ opacity: 0.9, maxWidth: '600px', lineHeight: 1.6 }}>
-                        {dailyTask.description.split('[')[0]} {/* Hide the [QIDS] part */}
+                    <Typography variant="body1" sx={{ color: theme.palette.text.secondary, maxWidth: '600px', lineHeight: 1.6 }}>
+                        {dailyTask.description.split('[')[0]}
                     </Typography>
 
-                    {/* Level 6: Voice Interface Button */}
+                    {/* Level 6: Voice Interface Button - Improved */}
                     {dailyTask.voice_script && (
                         <Box
                             onClick={playVoiceBriefing}
                             sx={{
-                                mt: 2,
+                                mt: 3,
                                 display: 'inline-flex',
                                 alignItems: 'center',
-                                gap: 1,
-                                bgcolor: 'rgba(255,255,255,0.15)',
-                                px: 2,
-                                py: 1,
+                                gap: 1.5,
+                                px: 0,
+                                py: 0.5,
                                 borderRadius: 2,
-                                '&:hover': { bgcolor: 'rgba(255,255,255,0.25)' },
+                                color: theme.palette.mode === 'dark' ? '#94a3b8' : '#64748b',
+                                transition: 'color 0.2s',
+                                '&:hover': {
+                                    color: theme.palette.primary.main
+                                },
                                 cursor: 'pointer'
                             }}
                         >
-                            <span role="img" aria-label="speaker">🔊</span>
-                            <Typography variant="caption" fontWeight="bold">Listen to Coach Briefing</Typography>
+                            <Box sx={{
+                                width: 32,
+                                height: 32,
+                                borderRadius: '50%',
+                                bgcolor: theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.05)' : '#f1f5f9',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center'
+                            }}>
+                                <span role="img" aria-label="speaker" style={{ fontSize: '14px' }}>🔊</span>
+                            </Box>
+                            <Typography variant="body2" fontWeight="600">Listen to Briefing</Typography>
                         </Box>
                     )}
                 </Box>
 
                 <Box sx={{
-                    bgcolor: 'white',
-                    color: '#059669',
+                    bgcolor: '#22c55e', // Green 500
+                    color: 'white',
                     px: 4,
                     py: 1.5,
-                    borderRadius: '100px',
-                    fontWeight: '800',
-                    boxShadow: theme.palette.mode === 'dark'
-                        ? '0 4px 12px rgba(0,0,0,0.3)'
-                        : '0 4px 12px rgba(0,0,0,0.1)',
+                    borderRadius: '12px',
+                    fontWeight: '700',
+                    boxShadow: '0 4px 12px rgba(34, 197, 94, 0.3)', // Green 500 shadow
                     display: 'flex',
                     alignItems: 'center',
                     gap: 1,
-                    transition: 'transform 0.2s',
-                    '.group:hover &': { transform: 'scale(1.05)' }
+                    transition: 'all 0.2s',
+                    whiteSpace: 'nowrap',
+                    '&:hover': {
+                        bgcolor: '#16a34a', // Green 600 for hover
+                        transform: 'translateY(-1px)',
+                        boxShadow: '0 6px 16px rgba(34, 197, 94, 0.4)'
+                    }
                 }}>
-                    {loadingTask ? 'Loading...' : 'Start Now'} <PlayArrow />
+                    {loadingTask ? 'Loading...' : 'Start Now'} <ArrowForward fontSize="small" />
                 </Box>
             </Box>
 
-            {/* Decorative Background Elements */}
-            <Box sx={{ position: 'absolute', top: -100, right: -100, width: 400, height: 400, borderRadius: '50%', bgcolor: 'rgba(255,255,255,0.1)', filter: 'blur(60px)', opacity: { xs: 0.6, md: 1 }, '.dark &': { opacity: 0.05 } }} />
-            <Box sx={{ position: 'absolute', bottom: -50, left: 100, width: 200, height: 200, borderRadius: '50%', bgcolor: 'rgba(0,0,0,0.05)', filter: 'blur(40px)', '.dark &': { bgcolor: 'rgba(255,255,255,0.02)' } }} />
+            {/* Decorative Background Elements - Subtle & Modern */}
+            <Box sx={{ position: 'absolute', top: -100, right: -100, width: 400, height: 400, borderRadius: '50%', bgcolor: theme.palette.mode === 'dark' ? 'rgba(34, 197, 94, 0.05)' : 'rgba(34, 197, 94, 0.04)', filter: 'blur(80px)' }} />
+            <Box sx={{ position: 'absolute', bottom: -50, left: -50, width: 200, height: 200, borderRadius: '50%', bgcolor: theme.palette.mode === 'dark' ? 'rgba(34, 197, 94, 0.02)' : 'rgba(37, 99, 235, 0.03)', filter: 'blur(60px)' }} />
         </Paper>
     );
 }
@@ -277,6 +359,11 @@ export default function Dashboard() {
                 </main>
             </div>
         );
+    }
+
+    // Check if user is on waitlist
+    if (user && !user.is_active) {
+        return <WaitlistPage user={user} />;
     }
 
     const chartData = getChartData();
@@ -378,7 +465,7 @@ export default function Dashboard() {
                             icon={<Analytics />}
                             color="#22c55e" // Green
                             buttonText="Check Reports"
-                            onClick={() => { }}
+                            onClick={() => router.push('/reports')}
                         />
                     </div>
                 </div>

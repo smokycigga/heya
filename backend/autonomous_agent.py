@@ -12,10 +12,12 @@ import models
 import personalization
 from database import SessionLocal
 
-# OpenRouter Configuration
-OPENROUTER_API_KEY = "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"
-OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
-MODEL = "amazon/nova-2-lite-v1:free"
+import os
+
+# Groq Configuration
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "gsk_...")
+GROQ_BASE_URL = "https://api.groq.com/openai/v1"
+MODEL = "meta-llama/llama-4-scout-17b-16e-instruct"
 
 # ============================================================================
 # AGENT 1: THE ANALYST (Diagnostics)
@@ -155,6 +157,18 @@ class CuratorAgent:
             self.db, self.user_id, plan["subject"], plan["target_count"]
         )
         
+        # Fallback: If adaptive search returned nothing, try ANY questions for this subject
+        if not questions:
+            print(f"  [Curator] Warning: Adaptive search yielded 0 questions for {plan['subject']}. Trying random fallback.")
+            import models
+            questions = self.db.query(models.Question).filter(
+                models.Question.subject == plan["subject"]
+            ).limit(plan["target_count"]).all()
+
+        if not questions:
+            print(f"  [Curator] Error: No questions available for {plan['subject']} at all.")
+            return None
+        
         q_ids = [str(q.id) for q in questions]
         
         # Level 6: Generate Personal Voice Script
@@ -282,11 +296,9 @@ class TutorAgent:
         try:
             async with httpx.AsyncClient(timeout=30.0) as client:
                 response = await client.post(
-                    f"{OPENROUTER_BASE_URL}/chat/completions",
+                    f"{GROQ_BASE_URL}/chat/completions",
                     headers={
-                        "Authorization": f"Bearer {OPENROUTER_API_KEY}",
-                        "HTTP-Referer": "https://bodh.ai",
-                        "X-Title": "Bodh.ai Tutor"
+                        "Authorization": f"Bearer {GROQ_API_KEY}",
                     },
                     json={
                         "model": self.model,
@@ -369,6 +381,11 @@ class StudyDirector:
             
             # Step D: Finalize Collection
             final_task = curator.finalize_task_plan(task_proposal)
+            
+            if not final_task:
+                 print("  [Curator] Failed to finalize task (no questions). Skipping.")
+                 return
+
             print(f"  [Curator] Ready to assign: {final_task['title']}")
             
             # Step E: Director Approves

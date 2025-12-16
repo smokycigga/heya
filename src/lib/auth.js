@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, createContext, useContext } from 'react';
+import { useState, useEffect, createContext, useContext, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 
 const AuthContext = createContext(null);
@@ -10,17 +10,23 @@ export function AuthProvider({ children }) {
     const [isSignedIn, setIsSignedIn] = useState(false);
     const router = useRouter();
 
-    const checkAuth = async () => {
+    // Prevent multiple simultaneous auth checks
+    const isCheckingAuth = useRef(false);
+    const hasInitialized = useRef(false);
+
+    const checkAuth = useCallback(async () => {
         if (typeof window === 'undefined') return;
 
-        // Reset loading state to ensure consumers wait for this new check
-        setIsLoaded(false);
+        // Prevent concurrent auth checks
+        if (isCheckingAuth.current) return;
+        isCheckingAuth.current = true;
 
         const token = localStorage.getItem('token');
         if (!token) {
             setUser(null);
             setIsSignedIn(false);
             setIsLoaded(true);
+            isCheckingAuth.current = false;
             return;
         }
 
@@ -34,7 +40,15 @@ export function AuthProvider({ children }) {
 
             if (response.ok) {
                 const userData = await response.json();
-                setUser(userData);
+                // Only update user if data actually changed (compare by ID to avoid infinite loops)
+                setUser(prevUser => {
+                    if (!prevUser || prevUser.id !== userData.id ||
+                        prevUser.is_active !== userData.is_active ||
+                        prevUser.waitlist_position !== userData.waitlist_position) {
+                        return userData;
+                    }
+                    return prevUser;
+                });
                 setIsSignedIn(true);
             } else {
                 // Token invalid/expired
@@ -48,11 +62,15 @@ export function AuthProvider({ children }) {
             setIsSignedIn(false);
         }
         setIsLoaded(true);
-    };
+        isCheckingAuth.current = false;
+    }, []);
 
     useEffect(() => {
+        // Only run once on mount
+        if (hasInitialized.current) return;
+        hasInitialized.current = true;
         checkAuth();
-    }, []);
+    }, [checkAuth]);
 
     const logout = () => {
         if (typeof window !== 'undefined') {

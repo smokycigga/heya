@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import { useTheme } from '@mui/material/styles';
 import { useAuth } from '@/lib/auth';
-import ThemeToggle from './theme-toggle';
+
 
 const Sidebar = () => {
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -170,18 +170,7 @@ const Sidebar = () => {
             borderTop: `1px solid ${theme.palette.divider}`,
           }}
         >
-          {/* Theme Toggle */}
-          <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'space-x-3 px-3 py-3'}`}>
-            <ThemeToggle />
-            {!isCollapsed && (
-              <span
-                className="text-sm"
-                style={{ color: theme.palette.text.secondary }}
-              >
-                Theme
-              </span>
-            )}
-          </div>
+
 
           {/* User Profile */}
           {user && (

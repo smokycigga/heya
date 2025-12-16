@@ -260,8 +260,8 @@ def calculate_99_plus_gap(user_scores: Dict[str, float]) -> Dict:
         }
         gap_analysis["current_total"] += current
     
-    # Scale to 300
-    gap_analysis["current_total"] = round(gap_analysis["current_total"] * 3, 0)
+    # Scale to 300 - REMOVED: Sum of subject scores (0-100) is already out of 300
+    # gap_analysis["current_total"] = round(gap_analysis["current_total"] * 3, 0)
     gap_analysis["gap"] = max(0, gap_analysis["target_total"] - gap_analysis["current_total"])
     
     # Predict percentile for current level

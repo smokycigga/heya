@@ -6,11 +6,22 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 import models, database
+import os
+import secrets
 
-# Configuration
-SECRET_KEY = "YOUR_SUPER_SECRET_KEY_CHANGE_THIS_IN_PROD"
+# Security Configuration - Load from environment
+# IMPORTANT: Set SECRET_KEY in .env for production!
+_default_dev_key = "dev-only-insecure-key-" + secrets.token_hex(16)
+SECRET_KEY = os.getenv("SECRET_KEY", _default_dev_key)
+
+# Warn if using default key
+if SECRET_KEY == _default_dev_key:
+    print("⚠️  WARNING: Using auto-generated SECRET_KEY. Set SECRET_KEY in .env for production!")
+elif SECRET_KEY == "YOUR_SUPER_SECRET_KEY_CHANGE_THIS_IN_PROD":
+    print("🚨 CRITICAL: Default SECRET_KEY detected! Generate a secure key with: python -c \"import secrets; print(secrets.token_hex(32))\"")
+
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 1440  # 24 hours
+ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "1440"))  # 24 hours default
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")

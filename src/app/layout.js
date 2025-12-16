@@ -1,5 +1,5 @@
 import { Inter, JetBrains_Mono, Merriweather, Space_Grotesk } from "next/font/google";
-import { ThemeProvider } from 'next-themes';
+import NextThemeProvider from '@/components/NextThemeProvider';
 import MaterialThemeProvider from '@/components/ThemeProvider';
 import { AuthProvider } from '@/lib/auth';
 import "./globals.css";
@@ -36,29 +36,8 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                try {
-                  var theme = localStorage.getItem('theme');
-                  if (theme === 'light') {
-                    document.documentElement.classList.remove('dark');
-                  } else if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                    document.documentElement.classList.add('dark');
-                  } else {
-                    document.documentElement.classList.remove('dark');
-                  }
-                } catch (e) {
-                  // Default to dark mode if there's an error
-                  document.documentElement.classList.add('dark');
-                }
-              })();
-            `,
-          }}
-        />
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -90,13 +69,13 @@ export default function RootLayout({ children }) {
         className={`${inter.variable} ${jetbrainsMono.variable} ${merriweather.variable} ${spaceGrotesk.variable} antialiased font-sans`}
         suppressHydrationWarning
       >
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
+        <NextThemeProvider attribute="class" defaultTheme="light" enableSystem={false} forcedTheme="light">
           <MaterialThemeProvider>
             <AuthProvider>
               {children}
             </AuthProvider>
           </MaterialThemeProvider>
-        </ThemeProvider>
+        </NextThemeProvider>
       </body>
     </html>
   );

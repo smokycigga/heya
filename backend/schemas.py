@@ -39,6 +39,7 @@ class TestSubmission(BaseModel):
     user_id: int
     exam_type: str = "JEE Main" # Default
     answers: List[AnswerSubmission]
+    time_taken: Optional[int] = 0 # Added: Time taken in seconds
 
 class TestResult(BaseModel):
     score: float
@@ -57,6 +58,8 @@ class UserCreate(UserBase):
 class UserResponse(UserBase):
     id: int
     is_active: bool = True
+    user_number: Optional[int] = None
+    waitlist_position: Optional[int] = None
 
     class Config:
         from_attributes = True

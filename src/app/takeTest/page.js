@@ -77,10 +77,15 @@ export default function TakeTest() {
         };
       });
 
+      // Calculate time taken in seconds (default to 0 if inputs are missing)
+      const timeLimitSeconds = (testData?.timeLimit || 0) * 60;
+      const timeTaken = Math.max(0, timeLimitSeconds - timeLeft);
+
       const payload = {
         user_id: 1, // Dummy user ID for now
         exam_type: "JEE Main", // Default or get from testData
-        answers: formattedAnswers
+        answers: formattedAnswers,
+        time_taken: timeTaken // Added: Send time taken in seconds
       };
 
       const results = await api.submitTest(payload);
@@ -611,8 +616,19 @@ export default function TakeTest() {
         testResults={testResults}
         testData={testData}
         timeTaken={(testData.timeLimit * 60) - timeLeft}
-        onReattempt={() => router.push('/mockTests')}
+        onReattempt={() => {
+          // Create new test session with same questions
+          const newSession = {
+            ...testData,
+            testId: `reattempt_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+            completed: false,
+          };
+          localStorage.setItem('currentTest', JSON.stringify(newSession));
+          localStorage.removeItem('viewTestResults');
+          window.location.reload();
+        }}
         onViewSolution={() => setShowSolution(true)}
+        onBack={() => router.push('/mockTests')}
       />
     );
   }
@@ -661,9 +677,9 @@ export default function TakeTest() {
   const subjectCounts = getSubjectCounts();
 
   return (
-    <div className="flex flex-col h-screen bg-[#0F1115] text-white overflow-hidden font-sans">
+    <div className="flex flex-col h-screen bg-slate-50 text-slate-900 overflow-hidden font-sans">
       {/* Top Header */}
-      <header className="h-16 bg-[#181A1F] border-b border-[#2A2D35] flex items-center justify-between px-6 shrink-0 z-20">
+      <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6 shrink-0 z-20 shadow-sm">
         <div className="flex items-center gap-6">
           <button
             onClick={() => setShowExitModal(true)}
@@ -675,14 +691,17 @@ export default function TakeTest() {
             Back
           </button>
 
-          <div className="h-6 w-px bg-[#2A2D35]"></div>
+          <div className="h-6 w-px bg-slate-200"></div>
 
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-lg">B</div>
-            <span className="font-bold text-xl tracking-tight hidden md:block">Bodh.ai</span>
+            <img
+              src="/Bodh_Main_Full.png"
+              alt="Bodh.ai Logo"
+              className="h-8 w-auto object-contain"
+            />
           </div>
 
-          <div className="h-6 w-px bg-[#2A2D35] hidden md:block"></div>
+          <div className="h-6 w-px bg-slate-200 hidden md:block"></div>
 
           {/* Subject Tabs - Header */}
           <div className="hidden md:flex gap-1">
@@ -697,8 +716,8 @@ export default function TakeTest() {
                     if (firstQIndex !== -1) setCurrentQuestionIndex(firstQIndex);
                   }}
                   className={`px-4 py-1.5 text-sm font-medium rounded-md transition-all ${isActive
-                    ? 'text-white bg-[#2A2D35]'
-                    : 'text-gray-400 hover:text-white hover:bg-[#2A2D35]/50'
+                    ? 'text-emerald-700 bg-emerald-50 border border-emerald-200 shadow-sm font-bold'
+                    : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
                     }`}
                 >
                   {subject}
@@ -709,11 +728,11 @@ export default function TakeTest() {
         </div>
 
         <div className="flex items-center gap-6">
-          <div className="flex items-center gap-2 px-4 py-2 bg-[#23262E] rounded-lg border border-[#2A2D35]">
-            <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="flex items-center gap-2 px-4 py-2 bg-white rounded-lg border border-slate-200 shadow-sm">
+            <svg className="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            <span className={`text-lg font-mono font-medium ${timeLeft <= 300 ? 'text-red-400 animate-pulse' : 'text-gray-200'}`}>
+            <span className={`text-lg font-mono font-medium ${timeLeft <= 300 ? 'text-red-500 animate-pulse' : 'text-slate-700'}`}>
               {formatTime(timeLeft)}
             </span>
           </div>
@@ -741,21 +760,21 @@ export default function TakeTest() {
       <div className="flex flex-1 overflow-hidden">
 
         {/* Left Panel - Question Area */}
-        <div className="flex-1 flex flex-col min-w-0 bg-[#0F1115]">
+        <div className="flex-1 flex flex-col min-w-0 bg-slate-50">
           {/* Question Header */}
           <div className="px-8 py-6 pb-0">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-4">
-                <h2 className="text-2xl font-bold text-white">Q{currentQuestionIndex + 1}</h2>
-                <div className="h-6 w-px bg-[#2A2D35]"></div>
-                <span className="text-gray-400 font-medium">{currentQuestion.subject}</span>
+                <h2 className="text-2xl font-bold text-slate-800">Q{currentQuestionIndex + 1}</h2>
+                <div className="h-6 w-px bg-slate-200"></div>
+                <span className="text-slate-500 font-medium">{currentQuestion.subject}</span>
                 {currentQuestion.topic && (
-                  <span className="px-3 py-1 bg-[#1E293B] text-gray-400 text-xs rounded-full border border-[#2A2D35]">
+                  <span className="px-3 py-1 bg-white text-slate-500 text-xs rounded-full border border-slate-200 shadow-sm">
                     {currentQuestion.topic}
                   </span>
                 )}
               </div>
-              <div className="text-sm text-gray-500 font-medium">
+              <div className="text-sm text-slate-500 font-medium">
                 Question {currentQuestionIndex + 1} of {testData.questions.length}
               </div>
             </div>
@@ -835,7 +854,7 @@ export default function TakeTest() {
           </div>
 
           {/* Bottom Control Bar */}
-          <div className="px-6 py-3 border-t border-[#2A2D35] bg-[#181A1F] flex items-center justify-between shrink-0">
+          <div className="px-6 py-3 border-t border-slate-200 bg-white flex items-center justify-between shrink-0 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
             <div className="flex gap-4">
               <button
                 onClick={() => setUserAnswers(prev => {
@@ -843,15 +862,15 @@ export default function TakeTest() {
                   delete newAnswers[currentQuestionIndex];
                   return newAnswers;
                 })}
-                className="px-6 py-2.5 rounded-lg border border-[#2A2D35] text-gray-300 hover:bg-[#2A2D35] hover:text-white transition-colors font-medium"
+                className="px-6 py-2.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors font-medium"
               >
                 Clear Response
               </button>
               <button
                 onClick={() => toggleMarkForReview(currentQuestionIndex)}
                 className={`px-6 py-2.5 rounded-lg border transition-colors font-medium flex items-center gap-2 ${markedForReview[currentQuestionIndex]
-                  ? "border-blue-500/50 text-blue-400 bg-blue-500/10"
-                  : "border-[#2A2D35] text-gray-300 hover:bg-[#2A2D35]"
+                  ? "border-indigo-500/50 text-indigo-600 bg-indigo-50"
+                  : "border-slate-200 text-slate-600 hover:bg-slate-50"
                   }`}
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" /></svg>
@@ -863,7 +882,7 @@ export default function TakeTest() {
               <button
                 onClick={() => setCurrentQuestionIndex(prev => Math.max(0, prev - 1))}
                 disabled={currentQuestionIndex === 0}
-                className="px-8 py-2.5 rounded-lg bg-[#23262E] text-white hover:bg-[#2A2D35] disabled:opacity-50 disabled:hover:bg-[#23262E] font-medium transition-colors"
+                className="px-8 py-2.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-50 disabled:hover:bg-white font-medium transition-colors"
               >
                 Previous
               </button>
@@ -878,44 +897,44 @@ export default function TakeTest() {
         </div>
 
         {/* Right Sidebar - Question Palette */}
-        <div className="w-[400px] bg-[#131519] border-l border-[#2A2D35] flex flex-col shrink-0">
+        <div className="w-[400px] bg-white border-l border-slate-200 flex flex-col shrink-0 z-30 shadow-xl">
 
           {/* Sidebar Header */}
-          <div className="p-6 border-b border-[#2A2D35]">
+          <div className="p-6 border-b border-slate-200 bg-slate-50/50">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-[#1E293B] flex items-center justify-center">
+                <div className="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center">
                   {/* Placeholder for user avatar */}
-                  <span className="text-gray-400 font-bold">U</span>
+                  <span className="text-slate-500 font-bold">U</span>
                 </div>
                 <div>
-                  <div className="text-white font-bold">Candidate</div>
-                  <div className="text-xs text-gray-500">Standard User</div>
+                  <div className="text-slate-900 font-bold">Candidate</div>
+                  <div className="text-xs text-slate-500">Standard User</div>
                 </div>
               </div>
             </div>
 
             {/* Legend Grid - Compact */}
-            <div className="grid grid-cols-2 gap-y-3 gap-x-2 bg-[#181A1F] p-4 rounded-xl border border-[#2A2D35]">
+            <div className="grid grid-cols-2 gap-y-3 gap-x-2 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 bg-[#00C853] rounded-sm"></div>
-                <span className="text-xs text-gray-400">Answered</span>
-                <span className="text-xs font-bold text-white ml-auto">{answeredCount}</span>
+                <span className="text-xs text-slate-500">Answered</span>
+                <span className="text-xs font-bold text-slate-900 ml-auto">{answeredCount}</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 bg-red-500 rounded-sm"></div>
-                <span className="text-xs text-gray-400">Not Answered</span>
-                <span className="text-xs font-bold text-white ml-auto">{testData.questions.length - answeredCount - Object.values(markedForReview).filter(Boolean).length}</span>
+                <div className="w-3 h-3 bg-rose-500 rounded-sm"></div>
+                <span className="text-xs text-slate-500">Not Answered</span>
+                <span className="text-xs font-bold text-slate-900 ml-auto">{testData.questions.length - answeredCount - Object.values(markedForReview).filter(Boolean).length}</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 bg-white border border-gray-500 rounded-sm"></div>
-                <span className="text-xs text-gray-400">Not Visited</span>
-                <span className="text-xs font-bold text-white ml-auto">0</span>
+                <div className="w-3 h-3 bg-slate-100 border border-slate-300 rounded-sm"></div>
+                <span className="text-xs text-slate-500">Not Visited</span>
+                <span className="text-xs font-bold text-slate-900 ml-auto">0</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 bg-indigo-500 rounded-full"></div>
-                <span className="text-xs text-gray-400">Marked</span>
-                <span className="text-xs font-bold text-white ml-auto">{Object.values(markedForReview).filter(Boolean).length}</span>
+                <span className="text-xs text-slate-500">Marked</span>
+                <span className="text-xs font-bold text-slate-900 ml-auto">{Object.values(markedForReview).filter(Boolean).length}</span>
               </div>
             </div>
           </div>
@@ -923,16 +942,16 @@ export default function TakeTest() {
           {/* Scrollable Palette */}
           <div className="flex-1 overflow-y-auto p-6 custom-scrollbar space-y-8">
             {Object.entries(subjectCounts).map(([subject, data]) => (
-              <div key={subject} className="bg-[#181A1F] rounded-xl border border-[#2A2D35] overflow-hidden">
-                <div className="bg-[#23262E] px-4 py-3 border-b border-[#2A2D35] flex justify-between items-center">
+              <div key={subject} className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+                <div className="bg-slate-50 px-4 py-3 border-b border-slate-200 flex justify-between items-center">
                   <div className="flex items-center gap-2">
                     <span className={`w-2 h-2 rounded-full ${subject === 'Physics' ? 'bg-blue-500' :
                       subject === 'Chemistry' ? 'bg-purple-500' :
                         subject === 'Mathematics' ? 'bg-orange-500' : 'bg-gray-500'
                       }`}></span>
-                    <span className="font-bold text-sm text-gray-200">{subject}</span>
+                    <span className="font-bold text-sm text-slate-700">{subject}</span>
                   </div>
-                  <span className="text-xs px-2 py-0.5 bg-[#2A2D35] rounded text-gray-400 border border-[#353942]">
+                  <span className="text-xs px-2 py-0.5 bg-white rounded text-slate-500 border border-slate-200">
                     {data.questions.length} Qs
                   </span>
                 </div>
@@ -943,18 +962,18 @@ export default function TakeTest() {
                     const isCurrent = currentQuestionIndex === qIndex;
                     const isNotVisited = false; // logic for visited tracking can be added
 
-                    let bgClass = "bg-[#2A2D35] text-gray-400 border-[#353942]"; // Default Not Visited/Skipped
+                    let bgClass = "bg-slate-50 text-slate-400 border-slate-200 hover:bg-slate-100"; // Default Not Visited/Skipped
 
                     if (isCurrent) {
-                      bgClass = "bg-indigo-600 text-white border-indigo-500 shadow-lg shadow-indigo-500/30 scale-110 z-10";
+                      bgClass = "bg-indigo-600 text-white border-indigo-500 shadow-md scale-110 z-10 ring-2 ring-indigo-100";
                     } else if (isMarked && isAnswered) {
-                      bgClass = "bg-indigo-900/50 text-indigo-400 border-indigo-700/50 relative after:content-[''] after:absolute after:top-1 after:right-1 after:w-1.5 after:h-1.5 after:bg-green-500 after:rounded-full";
+                      bgClass = "bg-indigo-50 text-indigo-600 border-indigo-200 relative after:content-[''] after:absolute after:top-1 after:right-1 after:w-1.5 after:h-1.5 after:bg-green-500 after:rounded-full";
                     } else if (isMarked) {
-                      bgClass = "bg-indigo-900/50 text-indigo-400 border-indigo-700/50";
+                      bgClass = "bg-indigo-50 text-indigo-600 border-indigo-200";
                     } else if (isAnswered) {
-                      bgClass = "bg-[#00C853] text-white border-emerald-500";
+                      bgClass = "bg-[#00C853] text-white border-green-600 shadow-sm";
                     } else {
-                      bgClass = "bg-red-500/10 text-red-400 border-red-500/20"; // Not Answered but Visited (assuming all visible are visited for now or handle logic)
+                      bgClass = "bg-rose-50 text-rose-500 border-rose-100"; // Not Answered but Visited (assuming all visible are visited for now or handle logic)
                     }
 
                     return (
@@ -977,11 +996,11 @@ export default function TakeTest() {
           </div>
 
           {/* Submit Section Sidebar Footer */}
-          <div className="p-3 border-t border-[#2A2D35] bg-[#181A1F]">
+          <div className="p-4 border-t border-slate-200 bg-white">
             <div className="flex items-center justify-between mb-3 px-1">
-              <span className="text-xs text-gray-400 uppercase font-semibold">Attempted</span>
-              <div className="text-lg font-bold text-white">
-                {Object.keys(userAnswers).length} <span className="text-xs text-gray-500 font-normal">/ {testData.questions.length}</span>
+              <span className="text-xs text-slate-500 uppercase font-semibold">Attempted</span>
+              <div className="text-lg font-bold text-slate-800">
+                {Object.keys(userAnswers).length} <span className="text-xs text-slate-400 font-normal">/ {testData.questions.length}</span>
               </div>
             </div>
             <button
@@ -997,18 +1016,18 @@ export default function TakeTest() {
 
       {/* Submit Confirmation Modal */}
       {showSubmitModal && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-[#181A1F] rounded-2xl p-8 max-w-md w-full mx-4 border border-[#2A2D35] shadow-2xl relative overflow-hidden">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl p-8 max-w-md w-full mx-4 border border-slate-200 shadow-2xl relative overflow-hidden">
 
             {/* Background decoration */}
-            <div className="absolute top-0 right-0 -mt-10 -mr-10 w-32 h-32 bg-indigo-500/10 rounded-full blur-3xl"></div>
-            <div className="absolute bottom-0 left-0 -mb-10 -ml-10 w-32 h-32 bg-[#00C853]/10 rounded-full blur-3xl"></div>
+            <div className="absolute top-0 right-0 -mt-10 -mr-10 w-32 h-32 bg-indigo-500/5 rounded-full blur-3xl"></div>
+            <div className="absolute bottom-0 left-0 -mb-10 -ml-10 w-32 h-32 bg-[#00C853]/5 rounded-full blur-3xl"></div>
 
             <div className="relative text-center">
               {/* Close button */}
               <button
                 onClick={() => setShowSubmitModal(false)}
-                className="absolute -top-2 -right-2 p-2 text-gray-400 hover:text-white transition-colors bg-[#23262E] rounded-full hover:bg-[#2A2D35]"
+                className="absolute -top-2 -right-2 p-2 text-slate-400 hover:text-slate-600 transition-colors bg-slate-100 rounded-full hover:bg-slate-200"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -1016,15 +1035,15 @@ export default function TakeTest() {
               </button>
 
               {/* Icon */}
-              <div className="w-20 h-20 bg-[#23262E] rounded-2xl flex items-center justify-center mx-auto mb-6 border border-[#2A2D35] shadow-inner">
+              <div className="w-20 h-20 bg-emerald-50 rounded-2xl flex items-center justify-center mx-auto mb-6 border border-emerald-100 shadow-inner">
                 <svg className="w-10 h-10 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
 
               {/* Title */}
-              <h3 className="text-2xl font-bold text-white mb-2">Ready to Submit?</h3>
-              <p className="text-gray-400 mb-8 px-4 text-sm">You have answered <span className="text-white font-bold">{Object.keys(userAnswers).length}</span> out of <span className="text-white font-bold">{testData.questions.length}</span> questions.</p>
+              <h3 className="text-2xl font-bold text-slate-900 mb-2">Ready to Submit?</h3>
+              <p className="text-slate-500 mb-8 px-4 text-sm">You have answered <span className="text-slate-900 font-bold">{Object.keys(userAnswers).length}</span> out of <span className="text-slate-900 font-bold">{testData.questions.length}</span> questions.</p>
 
               {/* Action Buttons */}
               <div className="space-y-3">
@@ -1046,7 +1065,7 @@ export default function TakeTest() {
 
                 <button
                   onClick={() => setShowSubmitModal(false)}
-                  className="w-full py-3.5 bg-[#23262E] hover:bg-[#2A2D35] text-gray-300 hover:text-white border border-[#2A2D35] rounded-xl font-bold transition-colors"
+                  className="w-full py-3.5 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 border border-slate-200 rounded-xl font-bold transition-colors"
                 >
                   Return to Test
                 </button>
