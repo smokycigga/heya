@@ -14,7 +14,7 @@ const StreakCounter = ({ size = 'medium', showDetails = true }) => {
 
     try {
       setLoading(true);
-      const response = await fetch(`http://localhost:8000/api/user-streak/${userId}`);
+      const response = await fetch(`${getApiUrl()}/api/user-streak/${userId}`);
 
       if (response.ok) {
         const data = await response.json();

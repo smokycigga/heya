@@ -43,9 +43,22 @@ async def start_autonomous_agent():
     scheduler.start()
     print("✅ Autonomous Agent (Level 2) initialized & scheduled.")
 
+# CORS Configuration - Allow production domain and localhost for development
+allowed_origins_env = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")
+allowed_origins = [origin.strip() for origin in allowed_origins_env.split(",")]
+
+# Always add production domain if not already present
+production_origins = [
+    "https://bodhai.study",
+    "https://www.bodhai.study",
+]
+for origin in production_origins:
+    if origin not in allowed_origins:
+        allowed_origins.append(origin)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=os.getenv("ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(","),
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["*"],
@@ -109,10 +122,12 @@ import requests
 from fastapi.responses import RedirectResponse
 import os
 
-# GOOGLE AUTH CONFIG (Should be in env vars, using placeholders for now if not set)
+# GOOGLE AUTH CONFIG
 GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "YOUR_GOOGLE_CLIENT_ID")
 GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "YOUR_GOOGLE_CLIENT_SECRET")
-GOOGLE_REDIRECT_URI = "http://localhost:8000/auth/google/callback"
+# Use environment variable or construct from backend URL
+BACKEND_URL = os.getenv("BACKEND_URL", "http://localhost:8000")
+GOOGLE_REDIRECT_URI = os.getenv("GOOGLE_REDIRECT_URI", f"{BACKEND_URL}/auth/google/callback")
 
 @app.get("/auth/google/login")
 def login_google():
@@ -1427,6 +1442,64 @@ def get_leaderboard(
 
 if __name__ == "__main__":
     import uvicorn
+    import pathlib
+    import sys
+    import re
+    
+    # Get database path from database configuration
+    backend_dir = pathlib.Path(__file__).parent
+    db_path = str(backend_dir / "bodh.db")
+    
+    # Extract SQLite path from DATABASE_URL if it's SQLite
+    db_url = os.getenv("DATABASE_URL", "")
+    if "sqlite" in db_url:
+        # Extract path from sqlite:///path/to/db.db
+        match = re.search(r'sqlite:///(.+)', db_url)
+        if match:
+            db_path = match.group(1)
+    
+    # Step 1: Ingest the database
+    print("\n" + "="*60)
+    print("STEP 1: Ingesting dataset into database...")
+    print("="*60)
+    try:
+        from ingestion.ingest_new_dataset import ingest
+        ingest()
+        print("✅ Dataset ingestion completed successfully!")
+    except Exception as e:
+        print(f"❌ Error during ingestion: {e}")
+        import traceback
+        traceback.print_exc()
+        sys.exit(1)
+    
+    # Step 2: Remove watermarks (only for SQLite databases)
+    if "sqlite" in database.SQLALCHEMY_DATABASE_URL.lower():
+        print("\n" + "="*60)
+        print("STEP 2: Removing watermarks from images...")
+        print("="*60)
+        try:
+            from scripts.remove_watermark import process_database, process_embedded_urls
+            # Process base64 images
+            print("Processing base64 images...")
+            process_database(db_path, dry_run=False)
+            # Process external URL images
+            print("Processing external URL images...")
+            process_embedded_urls(db_path, dry_run=False)
+            print("✅ Watermark removal completed successfully!")
+        except Exception as e:
+            print(f"⚠️  Warning during watermark removal: {e}")
+            print("Continuing with server startup...")
+            import traceback
+            traceback.print_exc()
+    else:
+        print("\n" + "="*60)
+        print("STEP 2: Skipping watermark removal (not SQLite database)")
+        print("="*60)
+    
+    print("\n" + "="*60)
+    print("Starting FastAPI server...")
+    print("="*60 + "\n")
+    
     uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
 
 

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../lib/auth';
+import { getApiUrl } from '../../lib/config';
 import {
   Box,
   Card,
@@ -59,7 +60,7 @@ export default function PersonalizedRecommendations({ userId: propUserId }) {
       setLoading(true);
 
       // Load user analytics for recommendations
-      const analyticsResponse = await fetch(`http://localhost:8000/api/ai/user-analytics/${userId}`);
+      const analyticsResponse = await fetch(`${getApiUrl()}/api/ai/user-analytics/${userId}`);
       if (analyticsResponse.ok) {
         const analyticsData = await analyticsResponse.json();
         if (analyticsData.success) {

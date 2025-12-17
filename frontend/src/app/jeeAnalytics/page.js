@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Sidebar from '../components/sidebar';
 import { useAuth } from '../../lib/auth';
+import { getApiUrl } from '../../lib/config';
 
 // Custom SVG Icons for a clean, professional look
 const ChartIcon = ({ className }) => (
@@ -121,7 +122,7 @@ const CriticalIcon = ({ className }) => (
     </svg>
 );
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+const API_BASE = getApiUrl();
 
 export default function JEEAnalyticsPage() {
     const router = useRouter();

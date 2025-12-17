@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, createContext, useContext, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
+import { getApiUrl } from './config';
 
 const AuthContext = createContext(null);
 
@@ -31,7 +32,7 @@ export function AuthProvider({ children }) {
         }
 
         try {
-            const response = await fetch('http://localhost:8000/users/me', {
+            const response = await fetch(`${getApiUrl()}/users/me`, {
                 headers: {
                     'Authorization': `Bearer ${token}`,
                     'Content-Type': 'application/json'

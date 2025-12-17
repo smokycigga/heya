@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../lib/auth';
+import { getApiUrl } from '../../lib/config';
 
 const StudyStreakWidget = () => {
   const { userId } = useAuth();
@@ -12,7 +13,7 @@ const StudyStreakWidget = () => {
   // Check if backend is running
   const checkBackendStatus = async () => {
     try {
-      const response = await fetch('http://localhost:8000/api/health');
+      const response = await fetch(`${getApiUrl()}/api/health`);
       if (response.ok) {
         setBackendStatus('online');
         return true;
@@ -52,7 +53,7 @@ const StudyStreakWidget = () => {
       }
 
       // Add cache busting to ensure fresh data
-      const response = await fetch(`http://localhost:8000/api/user-streak/${userId}?t=${Date.now()}`);
+      const response = await fetch(`${getApiUrl()}/api/user-streak/${userId}?t=${Date.now()}`);
 
       if (response.ok) {
         const data = await response.json();

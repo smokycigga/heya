@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
+import { getApiUrl } from '../../lib/config';
 import {
     TbTargetArrow,
     TbClockHour4,
@@ -96,7 +97,7 @@ export default function ReportCard({ testResults, testData, timeTaken, onReattem
                     else topicPerformance[key].incorrect++;
                 });
 
-                const response = await fetch(`http://localhost:8000/coaching/analyze-test`, {
+                const response = await fetch(`${getApiUrl()}/coaching/analyze-test`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',

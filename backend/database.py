@@ -9,8 +9,8 @@ load_dotenv()
 # Database Configuration
 # For production with SQLite - optimized for 10K users
 import pathlib
-project_root = pathlib.Path(__file__).parent.parent
-SQLITE_DATABASE_URL = f"sqlite:///{project_root}/test.db"
+backend_dir = pathlib.Path(__file__).parent
+SQLITE_DATABASE_URL = f"sqlite:///{backend_dir}/bodh.db"
 
 # Use SQLite by default (production-ready with optimizations)
 SQLALCHEMY_DATABASE_URL = os.getenv("DATABASE_URL", SQLITE_DATABASE_URL)

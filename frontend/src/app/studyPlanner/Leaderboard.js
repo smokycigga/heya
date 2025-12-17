@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { TrophyIcon, ChartBarIcon } from '@heroicons/react/24/solid';
+import { getApiUrl } from '../../lib/config';
 
 export default function Leaderboard() {
     const [leaderboardData, setLeaderboardData] = useState([]);
@@ -11,7 +12,7 @@ export default function Leaderboard() {
                 const token = localStorage.getItem('token');
                 if (!token) return;
 
-                const response = await fetch('http://localhost:8000/api/leaderboard', {
+                const response = await fetch(`${getApiUrl()}/api/leaderboard`, {
                     headers: {
                         'Authorization': `Bearer ${token}`
                     }

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../lib/auth';
+import { getApiUrl } from '../../lib/config';
 import {
     Box,
     Typography,
@@ -48,7 +49,7 @@ export default function UserAnalyticsDashboard({ userId: propUserId }) {
         try {
             setLoading(true);
             setError(null);
-            const analyticsResponse = await fetch(`http://localhost:8000/api/ai/user-analytics/${userId}`);
+            const analyticsResponse = await fetch(`${getApiUrl()}/api/ai/user-analytics/${userId}`);
             if (analyticsResponse.ok) {
                 const analyticsData = await analyticsResponse.json();
                 if (analyticsData.success) {

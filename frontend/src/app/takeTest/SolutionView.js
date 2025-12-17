@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import MathRenderer from '../components/MathRenderer';
+import { getApiUrl } from '../../lib/config';
 
 export default function SolutionView({ testData, userAnswers, testResults, onExit }) {
     // Chat State for Level 7
@@ -39,7 +40,7 @@ export default function SolutionView({ testData, userAnswers, testResults, onExi
         setIsTyping(true);
 
         try {
-            const res = await fetch('http://localhost:8000/api/tutor/chat', {
+            const res = await fetch(`${getApiUrl()}/api/tutor/chat`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

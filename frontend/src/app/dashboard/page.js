@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../../lib/auth";
+import { getApiUrl } from "../../lib/config";
 import {
     Box,
     Typography,
@@ -41,7 +42,7 @@ function DailyTaskCard({ userId, router }) {
     const fetchTasks = async () => {
         try {
             const token = localStorage.getItem('token');
-            const res = await fetch(`http://localhost:8000/api/tasks?limit=5`, {
+            const res = await fetch(`${getApiUrl()}/api/tasks?limit=5`, {
                 headers: {
                     'Authorization': `Bearer ${token}`
                 }
@@ -81,7 +82,7 @@ function DailyTaskCard({ userId, router }) {
 
                 // 2. Batched Fetch of Question Content
                 try {
-                    const qRes = await fetch('http://localhost:8000/api/questions/batch', {
+                    const qRes = await fetch(`${getApiUrl()}/api/questions/batch`, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
@@ -107,7 +108,7 @@ function DailyTaskCard({ userId, router }) {
             if (questions.length === 0) {
                 console.warn("Daily task has no attached questions. Attempting fallback generation...");
                 try {
-                    const fallbackRes = await fetch('http://localhost:8000/generate_test', {
+                    const fallbackRes = await fetch(`${getApiUrl()}/generate_test`, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
@@ -318,7 +319,7 @@ export default function Dashboard() {
     const fetchTestResults = useCallback(async () => {
         try {
             setLoading(true);
-            const resultsResponse = await fetch(`http://localhost:8000/api/user-test-results/${userId}`, {
+            const resultsResponse = await fetch(`${getApiUrl()}/api/user-test-results/${userId}`, {
                 method: 'GET',
                 headers: { 'Content-Type': 'application/json' },
             });

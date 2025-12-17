@@ -1,4 +1,6 @@
-const API_BASE_URL = "http://localhost:8000";
+import { getApiUrl } from './config';
+
+const API_BASE_URL = getApiUrl();
 
 export const api = {
     // Auth

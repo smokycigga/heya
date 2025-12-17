@@ -14,8 +14,9 @@ import ConsistencyCard from './ConsistencyCard';
 import CalendarWidget from './CalendarWidget';
 import Leaderboard from './Leaderboard';
 import ActivityChart from './ActivityChart';
+import { getApiUrl } from '../../lib/config';
 
-const API_URL = 'http://localhost:8000/api/tasks';
+const API_URL = `${getApiUrl()}/api/tasks`;
 
 export default function StudyPlannerPage() {
   const { isLoaded, userId } = useAuth();
@@ -51,7 +52,7 @@ export default function StudyPlannerPage() {
   const fetchStats = async () => {
     try {
       const token = localStorage.getItem('token');
-      const res = await fetch('http://localhost:8000/api/study-stats', {
+      const res = await fetch(`${getApiUrl()}/api/study-stats`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (res.ok) {
