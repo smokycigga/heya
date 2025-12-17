@@ -379,14 +379,12 @@ function BentoSection() {
 
       <section
         ref={sectionRef}
-        className={`relative z-10 mx-auto flex max-w-6xl flex-col gap-12 py-24 px-6 md:gap-16 ${
-          introReady && visible ? "" : "opacity-0"
-        }`}
+        className={`relative z-10 mx-auto flex max-w-6xl flex-col gap-12 py-24 px-6 md:gap-16 ${introReady && visible ? "" : "opacity-0"
+          }`}
       >
         <div
-          className={`mx-auto flex w-full max-w-xl items-center justify-between gap-4 rounded-full border px-5 py-3 text-[11px] uppercase tracking-[0.5em] transition-all duration-700 ${
-            introReady ? "opacity-100 translate-y-0" : "translate-y-5 opacity-0"
-          } ${palette.capsule}`}
+          className={`mx-auto flex w-full max-w-xl items-center justify-between gap-4 rounded-full border px-5 py-3 text-[11px] uppercase tracking-[0.5em] transition-all duration-700 ${introReady ? "opacity-100 translate-y-0" : "translate-y-5 opacity-0"
+            } ${palette.capsule}`}
         >
           <span className="relative flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-green-500 shadow-[0_0_0_6px_rgba(34,197,94,0.15)]" />

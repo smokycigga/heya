@@ -1,70 +1,11 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useTheme } from "next-themes";
 
 const STYLE_ID = "hero3-animations";
 
-const getRootTheme = () => {
-  if (typeof document === "undefined") {
-    if (typeof window !== "undefined" && window.matchMedia) {
-      return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    }
-    return "light";
-  }
-  const root = document.documentElement;
-  if (root.classList.contains("dark")) return "dark";
-  if (root.getAttribute("data-theme") === "dark" || root.dataset?.theme === "dark") return "dark";
-  if (root.classList.contains("light")) return "light";
-  if (typeof window !== "undefined" && window.matchMedia) {
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  }
-  return "light";
-};
 
-const useThemeSync = () => {
-  const [theme, setTheme] = useState(() => getRootTheme());
-
-  useEffect(() => {
-    if (typeof document === "undefined") return;
-
-    const sync = () => {
-      const next = getRootTheme();
-      setTheme((prev) => (prev === next ? prev : next));
-    };
-
-    sync();
-
-    const observer = new MutationObserver(sync);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class", "data-theme"],
-    });
-
-    const media =
-      typeof window !== "undefined" && window.matchMedia
-        ? window.matchMedia("(prefers-color-scheme: dark)")
-        : null;
-    const onMedia = () => sync();
-    media?.addEventListener("change", onMedia);
-
-    const onStorage = (event) => {
-      if (event.key === "hero-theme" || event.key === "bento-theme") sync();
-    };
-    if (typeof window !== "undefined") {
-      window.addEventListener("storage", onStorage);
-    }
-
-    return () => {
-      observer.disconnect();
-      media?.removeEventListener("change", onMedia);
-      if (typeof window !== "undefined") {
-        window.removeEventListener("storage", onStorage);
-      }
-    };
-  }, []);
-
-  return [theme, setTheme];
-};
 
 const DeckGlyph = ({ theme = "dark" }) => {
   const stroke = theme === "dark" ? "#f5f5f5" : "#111111";
@@ -106,7 +47,14 @@ const DeckGlyph = ({ theme = "dark" }) => {
 };
 
 function HeroOrbitDeck({ onSignup, onLogin }) {
-  const [theme, setTheme] = useThemeSync();
+  const { theme: resolvedTheme, setTheme } = useTheme();
+  // Ensure we don't treat 'system' as dark for the UI until mounted
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  // Create a 'theme' variable that matches the expected 'dark' | 'light' string
+  // and handles hydration safety.
+  const theme = mounted && resolvedTheme === 'dark' ? 'dark' : 'light';
   const [visible, setVisible] = useState(false);
   const [mode, setMode] = useState("execution");
   const sectionRef = useRef(null);
@@ -178,25 +126,7 @@ function HeroOrbitDeck({ onSignup, onLogin }) {
     return () => observer.disconnect();
   }, []);
 
-  const toggleTheme = () => {
-    if (typeof document === "undefined") return;
-    const root = document.documentElement;
-    const current = getRootTheme();
-    const next = current === "dark" ? "light" : "dark";
 
-    root.classList.toggle("dark", next === "dark");
-    root.classList.toggle("light", next === "light");
-    root.setAttribute("data-theme", next);
-
-    if (typeof window !== "undefined") {
-      try {
-        window.localStorage?.setItem("hero-theme", next);
-      } catch (_err) {
-        /* ignore */
-      }
-    }
-    setTheme(next);
-  };
 
   const palette = useMemo(
     () =>
@@ -250,7 +180,7 @@ function HeroOrbitDeck({ onSignup, onLogin }) {
           "Advanced AI-powered personalized learning features are coming soon to revolutionize your study experience.",
         items: [
           "Coming Soon - Adaptive learning paths",
-          "Coming Soon - Real-time difficulty adjustment", 
+          "Coming Soon - Real-time difficulty adjustment",
           "Coming Soon - Personalized weak area targeting",
         ],
       },
@@ -357,41 +287,39 @@ function HeroOrbitDeck({ onSignup, onLogin }) {
                   AI Powered
                 </span>
               </div>
-              
+
               <button
                 type="button"
-                onClick={toggleTheme}
-                className={`relative inline-flex h-10 w-20 items-center rounded-full border transition-all duration-500 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-green-500/50 ${
-                  theme === "dark" 
-                    ? "bg-slate-800 border-slate-700" 
-                    : "bg-orange-100 border-orange-200"
-                }`}
+                onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+                className={`relative inline-flex h-9 w-16 items-center rounded-full border transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-green-500/50 ${theme === "dark"
+                  ? "bg-neutral-900 border-neutral-800"
+                  : "bg-neutral-100 border-neutral-200"
+                  }`}
                 title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
               >
-                {/* Sun Icon */}
-                <div className={`absolute left-2 transition-all duration-500 ${theme === "dark" ? "opacity-30 scale-75" : "opacity-100 scale-100"}`}>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className="text-orange-500">
-                    <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="2" fill="currentColor"/>
-                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 6.34L4.93 4.93M19.07 19.07l-1.41-1.41" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-                  </svg>
-                </div>
-                
-                {/* Moon Icon */}
-                <div className={`absolute right-2 transition-all duration-500 ${theme === "dark" ? "opacity-100 scale-100" : "opacity-30 scale-75"}`}>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className="text-slate-300">
-                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke="currentColor" strokeWidth="2" fill="currentColor"/>
-                  </svg>
-                </div>
-                
-                {/* Toggle Circle */}
-                <span
-                  className={`inline-block h-8 w-8 transform rounded-full shadow-lg transition-all duration-500 ${
-                    theme === "dark" 
-                      ? "translate-x-10 bg-slate-600" 
-                      : "translate-x-0 bg-white"
-                  }`}
-                />
                 <span className="sr-only">Toggle theme</span>
+                <span
+                  className={`${theme === "dark" ? "translate-x-8 bg-neutral-800 text-white" : "translate-x-1 bg-white text-yellow-500"
+                    } inline-flex h-7 w-7 transform items-center justify-center rounded-full shadow-sm transition-transform duration-300`}
+                >
+                  {theme === "dark" ? (
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                  ) : (
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="12" cy="12" r="5"></circle>
+                      <line x1="12" y1="1" x2="12" y2="3"></line>
+                      <line x1="12" y1="21" x2="12" y2="23"></line>
+                      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                      <line x1="1" y1="12" x2="3" y2="12"></line>
+                      <line x1="21" y1="12" x2="23" y2="12"></line>
+                      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                  )}
+                </span>
               </button>
             </div>
 

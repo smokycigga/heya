@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect, useMemo } from "react"
+import React, { useRef, useState, useMemo, useCallback } from "react"
 import { useGSAP } from "@gsap/react"
 import gsap from "gsap"
 
@@ -10,10 +10,8 @@ export const TextHoverEffect = ({
   const svgRef = useRef(null)
   const maskGradientRef = useRef(null)
   const animatedTextRef = useRef(null)
-  const [cursor, setCursor] = useState({ x: 0, y: 0 })
   const [hovered, setHovered] = useState(false)
-  const [maskPosition, setMaskPosition] = useState({ cx: "50%", cy: "50%" })
-  
+
   // Generate unique IDs for this component instance
   const uniqueId = useMemo(() => Math.random().toString(36).substr(2, 9), [])
   const textGradientId = `textGradient-${uniqueId}`
@@ -33,50 +31,41 @@ export const TextHoverEffect = ({
     )
   }, { scope: svgRef })
 
-  const updateCursorPosition = (x, y) => {
-    if (svgRef.current && x !== null && y !== null) {
+  const handleMouseMove = useCallback((e) => {
+    if (svgRef.current && maskGradientRef.current) {
       const svgRect = svgRef.current.getBoundingClientRect()
+      const x = e.clientX
+      const y = e.clientY
+
       const cxPercentage = ((x - svgRect.left) / svgRect.width) * 100
       const cyPercentage = ((y - svgRect.top) / svgRect.height) * 100
-      const newPosition = {
-        cx: `${Math.max(0, Math.min(100, cxPercentage))}%`,
-        cy: `${Math.max(0, Math.min(100, cyPercentage))}%`,
-      }
-      setMaskPosition(newPosition)
-      if (maskGradientRef.current) {
-        gsap.to(maskGradientRef.current, {
-          attr: newPosition,
-          duration: duration,
-          ease: "power2.out",
-        })
-      }
-    }
-  }
 
-  useEffect(() => {
-    updateCursorPosition(cursor.x, cursor.y)
-  }, [cursor, duration])
+      const cx = `${Math.max(0, Math.min(100, cxPercentage))}%`
+      const cy = `${Math.max(0, Math.min(100, cyPercentage))}%`
+
+      gsap.to(maskGradientRef.current, {
+        attr: { cx, cy },
+        duration: duration,
+        ease: "power2.out",
+      })
+    }
+  }, [duration])
 
   const handleMouseEnter = () => setHovered(true)
   const handleMouseLeave = () => setHovered(false)
-  const handleMouseMove = (e) => {
-    setCursor({ x: e.clientX, y: e.clientY })
-  }
 
   const handleTouchStart = (e) => {
     e.preventDefault()
     setHovered(true)
     if (e.touches.length > 0) {
-      const touch = e.touches[0]
-      setCursor({ x: touch.clientX, y: touch.clientY })
+      handleMouseMove(e.touches[0])
     }
   }
 
   const handleTouchMove = (e) => {
     e.preventDefault()
     if (e.touches.length > 0) {
-      const touch = e.touches[0]
-      setCursor({ x: touch.clientX, y: touch.clientY })
+      handleMouseMove(e.touches[0])
     }
   }
 
@@ -121,8 +110,8 @@ export const TextHoverEffect = ({
           ref={maskGradientRef}
           gradientUnits="userSpaceOnUse"
           r="30%"
-          cx={maskPosition.cx}
-          cy={maskPosition.cy}
+          cx="50%"
+          cy="50%"
         >
           <stop offset="0%" stopColor="white" />
           <stop offset="100%" stopColor="black" />
@@ -154,7 +143,7 @@ export const TextHoverEffect = ({
       >
         {text}
       </text>
-      
+
       {/* Animated stroke layer */}
       <text
         ref={animatedTextRef}
@@ -172,7 +161,7 @@ export const TextHoverEffect = ({
       >
         {text}
       </text>
-      
+
       {/* Colorful gradient layer with mask */}
       <text
         x="50%"

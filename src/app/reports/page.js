@@ -157,7 +157,7 @@ export default function ReportsPage() {
                 ) : (
                     <div className="space-y-8 animate-fade-in">
                         {/* Grade Card - The Hero */}
-                        <div className="bg-gradient-to-br from-[#22c55e] to-[#15803d] rounded-[2rem] p-8 md:p-10 text-white shadow-2xl shadow-green-900/20 relative overflow-hidden">
+                        <div className="bg-green-500 rounded-[2rem] p-8 md:p-10 text-white shadow-2xl shadow-green-500/20 relative overflow-hidden">
                             {/* Background Pattern */}
                             <div className="absolute top-0 right-0 w-96 h-96 bg-white opacity-10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none"></div>
 

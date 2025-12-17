@@ -3,12 +3,12 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 function TestimonialsSection() {
   const spiralRef = useRef(null);
   const [cfg, setCfg] = useState({
-    points: 800,
+    points: 400,
     dotRadius: 1.6,
     duration: 3,
     gradient: "none",
     color: "#ffffff",
-    pulseEffect: true,
+    pulseEffect: false,
     opacityMin: 0.25,
     opacityMax: 0.9,
     sizeMin: 0.5,
@@ -113,10 +113,10 @@ function TestimonialsSection() {
     const useBW = Math.random() > 0.4;
     setCfg((c) => ({
       ...c,
-      points: Math.floor(rand(400, 1800)),
+      points: Math.floor(rand(200, 800)),
       dotRadius: rand(0.8, 3),
       duration: rand(1.2, 6),
-      pulseEffect: Math.random() > 0.3,
+      pulseEffect: Math.random() > 0.7,
       opacityMin: rand(0.1, 0.4),
       opacityMax: rand(0.6, 1),
       sizeMin: rand(0.4, 0.9),
@@ -135,7 +135,7 @@ function TestimonialsSection() {
       meta: "Physics"
     },
     {
-      name: "Priya Sharma", 
+      name: "Priya Sharma",
       exam: "NEET 2024",
       score: "680/720 Score",
       quote: "The 24/7 doubt resolution feature was a game-changer. I could get instant help even during late-night study sessions.",
@@ -143,7 +143,7 @@ function TestimonialsSection() {
     },
     {
       name: "Ankit Patel",
-      exam: "CBSE Class 12", 
+      exam: "CBSE Class 12",
       score: "95% Score",
       quote: "The analytics dashboard showed exactly where I was losing marks. Focused preparation helped me achieve 95% in boards.",
       meta: "Mathematics"
@@ -158,7 +158,7 @@ function TestimonialsSection() {
     {
       name: "Arjun Singh",
       exam: "NEET 2024",
-      score: "695/720 Score", 
+      score: "695/720 Score",
       quote: "Personalized study plans saved me months of unfocused preparation. Every minute was optimized for maximum impact.",
       meta: "Zoology"
     }
@@ -166,7 +166,7 @@ function TestimonialsSection() {
 
   const spans = [
     "md:col-span-4 md:row-span-2",
-    "md:col-span-2 md:row-span-1", 
+    "md:col-span-2 md:row-span-1",
     "md:col-span-2 md:row-span-1",
     "md:col-span-3 md:row-span-1",
     "md:col-span-3 md:row-span-1",
@@ -206,9 +206,9 @@ function TestimonialsSection() {
 
         <div className="relative grid grid-cols-1 gap-3 md:grid-cols-6 auto-rows-[minmax(120px,auto)]">
           {testimonials.map((testimonial, i) => (
-            <TestimonialCard 
-              key={i} 
-              span={spans[i]} 
+            <TestimonialCard
+              key={i}
+              span={spans[i]}
               name={testimonial.name}
               exam={testimonial.exam}
               score={testimonial.score}
@@ -231,7 +231,7 @@ function TestimonialCard({ span = "", name, exam, score, quote, meta }) {
   const getAvatarClass = (name) => {
     const firstChar = name.charAt(0).toUpperCase();
     const charCode = firstChar.charCodeAt(0);
-    
+
     // Create different color combinations that work with the theme
     const colorVariants = [
       "bg-neutral-800 dark:bg-neutral-200 text-white dark:text-neutral-900", // Neutral
@@ -240,7 +240,7 @@ function TestimonialCard({ span = "", name, exam, score, quote, meta }) {
       "bg-stone-700 dark:bg-stone-300 text-white dark:text-stone-900", // Stone
       "bg-zinc-700 dark:bg-zinc-300 text-white dark:text-zinc-900", // Zinc
     ];
-    
+
     return colorVariants[charCode % colorVariants.length];
   };
 
@@ -279,8 +279,8 @@ function TestimonialCard({ span = "", name, exam, score, quote, meta }) {
       <div className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100">
         <div
           className="absolute -inset-1 rounded-2xl border border-neutral-200 dark:border-white/10"
-          style={{ 
-            maskImage: "radial-gradient(180px_180px_at_var(--x,50%)_var(--y,50%),white,transparent)" 
+          style={{
+            maskImage: "radial-gradient(180px_180px_at_var(--x,50%)_var(--y,50%),white,transparent)"
           }}
         />
       </div>

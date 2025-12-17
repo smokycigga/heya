@@ -2,6 +2,7 @@ import { Inter, JetBrains_Mono, Merriweather, Space_Grotesk } from "next/font/go
 import NextThemeProvider from '@/components/NextThemeProvider';
 import MaterialThemeProvider from '@/components/ThemeProvider';
 import { AuthProvider } from '@/lib/auth';
+import RouteThemeGuard from '@/components/RouteThemeGuard';
 import "./globals.css";
 
 const inter = Inter({
@@ -69,7 +70,8 @@ export default function RootLayout({ children }) {
         className={`${inter.variable} ${jetbrainsMono.variable} ${merriweather.variable} ${spaceGrotesk.variable} antialiased font-sans`}
         suppressHydrationWarning
       >
-        <NextThemeProvider attribute="class" defaultTheme="light" enableSystem={false} forcedTheme="light">
+        <NextThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+          <RouteThemeGuard />
           <MaterialThemeProvider>
             <AuthProvider>
               {children}

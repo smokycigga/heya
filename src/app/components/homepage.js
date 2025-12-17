@@ -1,12 +1,20 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { HeroOrbitDeck } from "@/components/ui/hero-modern";
-import { BentoSection } from "@/components/ui/bento-monochrome";
-import { FAQ1 } from "@/components/ui/faq-monochrome";
-import { TestimonialsSection } from "@/components/ui/testimonials-monochrome";
-import { TextHoverEffect } from "@/components/ui/text-hover-effect";
+
+// Dynamic imports to optimize initial load time
+const BentoSection = dynamic(() => import('@/components/ui/bento-monochrome').then(mod => mod.BentoSection), {
+  loading: () => <div className="min-h-screen w-full bg-slate-50 dark:bg-neutral-950" />
+});
+const FAQ1 = dynamic(() => import('@/components/ui/faq-monochrome').then(mod => mod.FAQ1));
+
+const TextHoverEffect = dynamic(() => import('@/components/ui/text-hover-effect').then(mod => mod.TextHoverEffect), {
+  ssr: false,
+  loading: () => <div className="h-96 w-full" />
+});
 
 export default function Homepage() {
   const router = useRouter();
@@ -177,8 +185,7 @@ export default function Homepage() {
         </div>
       </section>
 
-      {/* Testimonials Section - Monochrome Theme */}
-      <TestimonialsSection />
+
 
       {/* FAQ Section - Monochrome Theme */}
       <FAQ1 />

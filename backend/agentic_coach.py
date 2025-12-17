@@ -11,7 +11,7 @@ import math
 # Groq Configuration
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "gsk_...")
 GROQ_BASE_URL = "https://api.groq.com/openai/v1"
-MODEL = "meta-llama/llama-3.3-70b-versatile" # upgraded model for better reasoning
+MODEL = "meta-llama/llama-4-scout-17b-16e-instruct"
 
 async def analyze_specific_test(
     test_results: dict,
@@ -36,7 +36,10 @@ async def analyze_specific_test(
     # Logic: If time is < 5% of expected time (assuming 2 min/Q) OR attempts < 5% of total
     avg_time_per_attempt = time_taken / attempts if attempts > 0 else 0
     
-    if attempts < 3 or time_taken < 120 or (attempts > 5 and avg_time_per_attempt < 15):
+    # DEV_MODE: Set to "true" in .env to bypass non-serious attempt detection for testing
+    dev_mode = os.getenv("DEV_MODE", "false").lower() == "true"
+    
+    if not dev_mode and (attempts < 3 or time_taken < 120 or (attempts > 5 and avg_time_per_attempt < 15)):
         reason = "Test Ended Early"
         if attempts > 5 and avg_time_per_attempt < 15:
             reason = "Speed Spamming Detected"
@@ -77,44 +80,50 @@ async def analyze_specific_test(
 
     subjects_str = ', '.join(subjects) if subjects else 'Mixed'
     
-    prompt = f"""You are a no-nonsense JEE exam strategist. Analyze this specific test attempt.
+    prompt = f"""You are an elite JEE Advanced Rank 1 Coach. Your job is to analyze a student's test performance and give BRUTALLY HONEST, HIGH-LEVEL strategic advice.
     
-    ## TEST DATA
+    ## TEST CONTEXT
     - Subjects: {subjects_str}
-    - Time Spent: {time_taken // 60} minutes (Avg {avg_time_per_q:.1f} sec/question)
-    - Attempted: {attempts}/{total_qs} questions
+    - Score: {score} marks (Max possible: {total_qs * 4})
     - Accuracy: {accuracy:.1f}% ({correct} Correct, {incorrect} Wrong)
-    - Score: {score} marks
+    - Attempt Strategy: Attempted {attempts}/{total_qs} questions
+    - Pacing: {time_taken // 60} minutes total (Avg {avg_time_per_q:.1f}s/question)
     
-    ## MISTAKE LOG (Sample):
-    {chr(10).join(mistake_details) if mistake_details else "No specific mistake data"}
+    ## DETAILED MISTAKE LOG (Analyze this specifically):
+    {chr(10).join(mistake_details) if mistake_details else "No specific mistake data available."}
     
-    ## YOUR ANALYSIS RULES:
-    1. **Be Real**: If they scored negative, say "You're guessing blindly." If they scored 10-20%, say "Concepts are weak, stop attempting hard questions."
-    2. **Avoid "Time Issues"**: Unless they attempted >80% of questions and ran out of time, do NOT blame time management. 
-    3. **Focus on Selectivity**: For low scorers, the issue is usually attempting questions they don't know (Negative marking).
-    4. **Actionable Advice**: Give ONE specific thing to do immediately.
+    ## YOUR COACHING PROTOCOLS:
+    1. **NO GENERIC ADVICE**: Never say "practice more" or "work hard". Say "Fix your Rotational Motion concepts" or "Stop guessing in Chemistry".
+    2. **DETECT GAMBLING**: If accuracy is < 30% and time per question is < 60s, accuse them of blind guessing.
+    3. **DIAGNOSE THE ROOT CAUSE**: Look at the Mistake Log. Are they failing Mechanics? Calculus? Organic? Pinpoint the EXACT weak chapter.
+    4. **BE SPECIFIC**: In 'immediate_action', recommend a specific standard book (HC Verma/Cengage/NCERT) and specific questions to solve.
     
-    Return VALID JSON:
+    ## RESPONSE FORMAT (Strict JSON):
     {{
-        "greeting": "Sharp, realistic 1-liner.",
-        "performance_analysis": "3 sentences. 1. Reality check on score. 2. Comment on question selection (blind guessing vs good attempts). 3. The verdict.",
+        "greeting": "A short, punchy opening. If score is low, be strict. If high, be encouraging but demanding.",
+        "performance_analysis": "3-4 sentences. Analyze their TEMPERAMENT. Did they panic? Did they guess? Did they select the wrong questions? Reference specific subjects from the mistake log.",
         "error_patterns": {{
-            "conceptual_gaps": [Estimate % based on basic errors],
-            "guessing_blindly": [Estimate % based on negative marks],
-            "careless_mistakes": [Estimate %],
+            "conceptual_gaps": [Estimate % - High if they attempted but got wrong],
+            "guessing_blindly": [Estimate % - High if negatives are high],
+            "careless_mistakes": [Estimate % - High if accuracy is >80% but still lost marks],
             "genuine_attempts": [Remaining %]
         }},
         "marks_lost_analysis": {{
-            "total_lost_in_this_test": {correct * 4 - score}, 
-            "primary_reason": "E.g., 'Negative marking from guessing' or 'Lack of revision'"
+            "total_lost": {correct * 4 - score}, 
+            "primary_reason": "The single biggest reason they lost marks (e.g., 'Negative marking in Algebra', 'Speed-spamming')"
         }},
+        "weak_topics_this_test": ["Topic 1", "Topic 2", "Topic 3 (extracted from mistake log)"],
         "immediate_action": {{
-            "topic_to_revise": "The one subject/topic causing most negatives",
-            "why": "Brief reason",
-            "resource": "Specific chapter in HC Verma/NCERT/MS Chauhan"
+            "topic_to_revise": "The #1 Critical Weakness identified",
+            "why": "Specific diagnosis (e.g., 'You got 3 Calculus questions wrong in a row')",
+            "resource": "Specific Book & Chapter (e.g., 'HC Verma Vol 1, Ch 5, Qs 10-20')"
         }},
-         "motivation": "Short, tough-love encouragement. E.g. 'Accuracy first, speed later.'"
+        "study_plan": [
+            "Action 1: Very specific task (e.g. Read NCERT Page X-Y)",
+            "Action 2: Practice task (e.g. Solve 15 PYQs from 2021)",
+            "Action 3: Review task (e.g. Analyse solutions for Q12, Q15)"
+        ],
+         "motivation": "One sentence of high-performance mindset advice. No 'you can do it'. Give them a tactical mindset."
     }}
     """
 
@@ -135,7 +144,8 @@ async def analyze_specific_test(
             )
             
             if response.status_code != 200:
-                return _get_minimal_error_response("AI Service Unavailable")
+                print(f"❌ Groq API Error: {response.status_code} - {response.text}")
+                return _get_minimal_error_response(f"AI Service Unavailable ({response.status_code})")
                 
             content = response.json()['choices'][0]['message']['content']
             
