@@ -323,7 +323,7 @@ export default function UserAnalyticsDashboard({ userId: propUserId }) {
                             borderRadius: '16px',
                         }}>
                             <Typography variant="body2" className="text-green-700 dark:text-green-200" sx={{ lineHeight: 1.8, fontWeight: 600 }}>
-                                "{analytics?.insights?.[0] || "Consistency is key! Keep practicing to unlock deeper insights into your learning patterns."}"
+                                &quot;{analytics?.insights?.[0] || "Consistency is key! Keep practicing to unlock deeper insights into your learning patterns."}&quot;
                             </Typography>
                         </Box>
                     </Box>

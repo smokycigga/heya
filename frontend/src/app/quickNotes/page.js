@@ -30,7 +30,7 @@ export default function QuickNotesPage() {
                             Coming Soon
                         </p>
                         <p className="text-gray-500 dark:text-gray-400 leading-relaxed">
-                            We're building an AI-powered notebook that automatically organizes your learning, extracts key concepts, and generates revision cards.
+                            We&apos;re building an AI-powered notebook that automatically organizes your learning, extracts key concepts, and generates revision cards.
                         </p>
                     </div>
 

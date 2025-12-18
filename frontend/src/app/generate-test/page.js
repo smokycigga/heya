@@ -150,13 +150,13 @@ export default function GenerateTestPage() {
                 </button>
 
                 {/* Stats */}
-                {questions && (
+                {/* {questions && (
                     <div className="mt-6 text-center text-gray-400">
                         <p>
                             {questions.length} questions available in the database
                         </p>
                     </div>
-                )}
+                )} */}
             </div>
         </div>
     );

@@ -150,7 +150,7 @@ export default function ReportsPage() {
               No Report Generated Yet
             </h2>
             <p className="text-gray-500 dark:text-gray-400 max-w-md text-center mb-8">
-              Click the button above to have our AI analyze your entire week's
+              Click the button above to have our AI analyze your entire week&apos;s
               performance, detect patterns, and assign a grade.
             </p>
             <button
@@ -184,7 +184,7 @@ export default function ReportsPage() {
                 {/* The Remarks */}
                 <div className="flex-1 text-center md:text-left">
                   <h2 className="text-2xl md:text-3xl font-bold mb-4 leading-tight">
-                    "{report.title || "Solid progress, but room to grow."}"
+                    &quot;{report.title || "Solid progress, but room to grow."}&quot;
                   </h2>
                   <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/10">
                     <p className="text-lg leading-relaxed text-[#f0fdf4] font-medium italic">
@@ -266,7 +266,7 @@ export default function ReportsPage() {
               {/* Plan for Next Week */}
               <div className="bg-white dark:bg-zinc-900 rounded-3xl p-8 border border-gray-100 dark:border-zinc-800 shadow-sm">
                 <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-2">
-                  <School className="text-blue-500" /> Coach's Game Plan
+                  <School className="text-blue-500" /> Coach&apos;s Game Plan
                 </h3>
 
                 <div className="space-y-4">

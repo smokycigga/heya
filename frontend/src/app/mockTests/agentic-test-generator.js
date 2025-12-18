@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../lib/auth';
+import { API_BASE_URL } from '@/lib/config';
 import {
   Box,
   Container,
@@ -95,7 +96,7 @@ export default function AgenticTestGenerator() {
       setError(null);
 
       // Load user analytics
-      const analyticsResponse = await fetch(`http://localhost:8000/api/ai/user-analytics/${userId}`);
+      const analyticsResponse = await fetch(`${API_BASE_URL}/api/ai/user-analytics/${userId}`);
       if (analyticsResponse.ok) {
         const analyticsData = await analyticsResponse.json();
         if (analyticsData.success) {
@@ -105,7 +106,7 @@ export default function AgenticTestGenerator() {
       }
 
       // Load personalization insights
-      const insightsResponse = await fetch('http://localhost:8000/api/ai/personalization-insights');
+      const insightsResponse = await fetch(`${API_BASE_URL}/api/ai/personalization-insights`);
       if (insightsResponse.ok) {
         const insightsData = await insightsResponse.json();
         if (insightsData.success) {
@@ -123,7 +124,7 @@ export default function AgenticTestGenerator() {
 
   const loadKnowledgeBaseStats = async () => {
     try {
-      const response = await fetch('http://localhost:8000/api/ai/knowledge-base/stats');
+      const response = await fetch(`${API_BASE_URL}/api/ai/knowledge-base/stats`);
       if (response.ok) {
         const data = await response.json();
         if (data.success) {
@@ -155,7 +156,7 @@ export default function AgenticTestGenerator() {
         difficulty: testConfig.difficulty
       };
 
-      const response = await fetch('http://localhost:8000/api/ai/generate-test-questions', {
+      const response = await fetch(`${API_BASE_URL}/api/ai/generate-test-questions`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'

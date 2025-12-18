@@ -175,7 +175,8 @@ def auth_google_callback(code: str, db: Session = Depends(get_db)):
     )
     
     # Redirect to frontend
-    return RedirectResponse(f"http://localhost:3000/auth/callback?token={app_token}")
+    FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:3000")
+    return RedirectResponse(f"{FRONTEND_URL}/auth/callback?token={app_token}")
 
 @app.post("/register", response_model=schemas.UserResponse)
 def register(user: schemas.UserCreate, db: Session = Depends(get_db)):

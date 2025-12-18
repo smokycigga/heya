@@ -14,7 +14,7 @@ export default function WaitlistPage({ user }) {
                     {/* Heading */}
                     <div className="flex items-center justify-center gap-3 mb-4">
                         <h1 className="text-3xl md:text-4xl font-black text-slate-900 text-center">
-                            You're on the Waitlist!
+                            You&apos;re on the Waitlist!
                         </h1>
                         <TbConfetti className="w-8 h-8 text-green-500" />
                     </div>
@@ -38,8 +38,8 @@ export default function WaitlistPage({ user }) {
                             Thank you for your interest in <span className="font-bold text-green-600">Bodh.ai</span>!
                         </p>
                         <p className="text-slate-600 text-center">
-                            We're currently operating at limited capacity to ensure the best experience for our early users.
-                            We're working hard to scale up and serve everyone who wants to join.
+                            We&apos;re currently operating at limited capacity to ensure the best experience for our early users.
+                            We&apos;re working hard to scale up and serve everyone who wants to join.
                         </p>
                     </div>
 
@@ -50,9 +50,9 @@ export default function WaitlistPage({ user }) {
                                 <TbMail className="w-6 h-6 text-green-600" />
                             </div>
                             <div>
-                                <h3 className="font-bold text-slate-900 mb-2">We'll notify you!</h3>
+                                <h3 className="font-bold text-slate-900 mb-2">We&apos;ll notify you!</h3>
                                 <p className="text-sm text-slate-600 leading-relaxed">
-                                    As soon as we're ready to welcome you, we'll send an email to{' '}
+                                    As soon as we&apos;re ready to welcome you, we&apos;ll send an email to{' '}
                                     <span className="font-semibold text-slate-900">{user?.email}</span>.
                                     Keep an eye on your inbox!
                                 </p>
@@ -64,7 +64,7 @@ export default function WaitlistPage({ user }) {
                     <div className="bg-gradient-to-br from-slate-50 to-slate-100 rounded-2xl p-6 border border-slate-200">
                         <div className="flex items-center gap-2 mb-4">
                             <TbSparkles className="w-5 h-5 text-green-600" />
-                            <h3 className="font-bold text-slate-900">What you'll get access to:</h3>
+                            <h3 className="font-bold text-slate-900">What you&apos;ll get access to:</h3>
                         </div>
                         <ul className="space-y-2 text-sm text-slate-700">
                             <li className="flex items-start gap-2">

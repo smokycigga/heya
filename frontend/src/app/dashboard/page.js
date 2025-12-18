@@ -424,7 +424,7 @@ export default function Dashboard() {
                             Hello, {user?.full_name ? user.full_name.split(' ')[0] : 'Student'}!
                         </h1>
                         <p className="text-muted-foreground font-medium">
-                            Nice to have you back. Let's continue learning!
+                            Nice to have you back. Let&apos;s continue learning!
                         </p>
                     </div>
                 </header>

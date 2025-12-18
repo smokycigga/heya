@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../lib/auth';
+import { API_BASE_URL } from '@/lib/config';
 import {
   Box,
   Container,
@@ -42,7 +43,7 @@ export default function AgenticTestGeneratorSafe() {
     try {
       setLoading(true);
 
-      const response = await fetch('http://localhost:8000/api/ai/generate-test-questions', {
+      const response = await fetch(`${API_BASE_URL}/api/ai/generate-test-questions`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'

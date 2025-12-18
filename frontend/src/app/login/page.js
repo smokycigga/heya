@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { api } from "../../lib/api_client";
+import { API_BASE_URL } from "@/lib/config";
 import { TextHoverEffect } from "@/components/ui/text-hover-effect";
 
 export default function LoginPage() {
@@ -260,13 +261,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => {
-                const apiUrl =
-                  process.env.NEXT_PUBLIC_API_URL ||
-                  (typeof window !== "undefined" &&
-                  window.location.hostname === "localhost"
-                    ? "http://localhost:8000"
-                    : "https://bodh-backend.humblefool13.dev");
-                window.location.href = `${apiUrl}/auth/google/login`;
+                window.location.href = `${API_BASE_URL}/auth/google/login`;
               }}
               className="w-full flex items-center justify-center gap-3 bg-white dark:bg-white/10 text-neutral-700 dark:text-white border border-neutral-300 dark:border-white/20 hover:bg-neutral-50 dark:hover:bg-white/20 font-medium py-3 px-4 rounded-lg transition-all duration-200 shadow-sm"
             >

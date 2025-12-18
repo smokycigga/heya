@@ -607,14 +607,14 @@ export default function ReportCard({ testResults, testData, timeTaken, onReattem
                                                 <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                                                     <TbTargetArrow size={20} />
                                                 </div>
-                                                <h4 className="font-bold text-slate-800">Today's Mission</h4>
+                                                <h4 className="font-bold text-slate-800">Today&apos;s Mission</h4>
                                             </div>
                                             <div className="px-3 py-1 bg-emerald-50 text-emerald-700 text-xs font-bold rounded-full border border-emerald-100">
                                                 {coachingAdvice.daily_targets.questions} Qs Goal
                                             </div>
                                         </div>
 
-                                        <p className="text-slate-600 text-sm mb-6 italic">"{coachingAdvice.daily_targets.focus_message}"</p>
+                                        <p className="text-slate-600 text-sm mb-6 italic">&quot;{coachingAdvice.daily_targets.focus_message}&quot;</p>
 
                                         <div className="space-y-3 mb-6 flex-1">
                                             {coachingAdvice.daily_targets.breakdown?.map((item, idx) => (

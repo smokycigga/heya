@@ -95,8 +95,11 @@ async def analyze_specific_test(
     ## YOUR COACHING PROTOCOLS:
     1. **NO GENERIC ADVICE**: Never say "practice more" or "work hard". Say "Fix your Rotational Motion concepts" or "Stop guessing in Chemistry".
     2. **DETECT GAMBLING**: If accuracy is < 30% and time per question is < 60s, accuse them of blind guessing.
-    3. **DIAGNOSE THE ROOT CAUSE**: Look at the Mistake Log. Are they failing Mechanics? Calculus? Organic? Pinpoint the EXACT weak chapter.
-    4. **BE SPECIFIC**: In 'immediate_action', recommend a specific standard book (HC Verma/Cengage/NCERT) and specific questions to solve.
+    3. **DIAGNOSE THE ROOT CAUSE**: Count the mistakes. If they lost 12 marks in Maths and only 4 in Physics, IGNORE Physics. Focus on Maths.
+    4. **BE SPECIFIC**: In 'immediate_action', provide a resource that MATCHES the weak subject.
+       - Physics: HC Verma / Galaxy
+       - Maths: Cengage / Black Book / Arihant
+       - Chemistry: NCERT / MS Chauhan / N Awasthi
     
     ## RESPONSE FORMAT (Strict JSON):
     {{
@@ -114,9 +117,9 @@ async def analyze_specific_test(
         }},
         "weak_topics_this_test": ["Topic 1", "Topic 2", "Topic 3 (extracted from mistake log)"],
         "immediate_action": {{
-            "topic_to_revise": "The #1 Critical Weakness identified",
-            "why": "Specific diagnosis (e.g., 'You got 3 Calculus questions wrong in a row')",
-            "resource": "Specific Book & Chapter (e.g., 'HC Verma Vol 1, Ch 5, Qs 10-20')"
+            "topic_to_revise": "The #1 Critical Weakness (The subject where most marks were lost)",
+            "why": "Specific diagnosis (e.g., 'You lost 15 marks in Calculus alone')",
+            "resource": "Specific Book & Chapter (Must match the topic)"
         }},
         "study_plan": [
             "Action 1: Very specific task (e.g. Read NCERT Page X-Y)",
@@ -454,3 +457,4 @@ def _generate_smart_fallback(user_stats: dict, activity: dict) -> dict:
         "tip": selected_tip,
         "fallback": True
     }
+

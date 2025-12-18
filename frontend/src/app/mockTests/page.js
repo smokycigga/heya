@@ -5,6 +5,7 @@ import Sidebar from "../components/sidebar";
 import { useAuth } from "../../lib/auth";
 import dynamic from 'next/dynamic';
 import { api } from '../../lib/api_client';
+import { API_BASE_URL } from '@/lib/config';
 
 // Dynamically import ApexCharts to avoid SSR issues
 const Chart = dynamic(() => import('react-apexcharts'), { ssr: false });
@@ -134,7 +135,7 @@ export default function CreateMockTest() {
       if (userId) {
         // TODO: Implement save-test endpoint in backend
         /*
-        const response = await fetch("http://localhost:8000/api/save-test", {
+        const response = await fetch(`${API_BASE_URL}/api/save-test`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -406,7 +407,7 @@ export default function CreateMockTest() {
               </div>
               <h1 className="text-3xl font-extrabold text-foreground mb-3">Assessment Ready</h1>
               <p className="text-muted-foreground mb-8 leading-relaxed">
-                We've generated a personalized test based on your selection.
+                We&apos;ve generated a personalized test based on your selection.
               </p>
 
               <div className="grid grid-cols-2 gap-4 mb-10">
