@@ -8,10 +8,10 @@ export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ||
   (typeof window !== "undefined" && window.location.hostname === "localhost"
     ? "http://localhost:8000"
-    : "https://bodh-backend.humblefool13.dev");
+    : "https://backend.bodhai.study");
 
 // Production backend URL
-export const PRODUCTION_API_URL = "https://bodh-backend.humblefool13.dev";
+export const PRODUCTION_API_URL = "https://backend.bodhai.study";
 
 // Check if we're in production
 export const isProduction =

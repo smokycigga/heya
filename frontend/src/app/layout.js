@@ -31,8 +31,8 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata = {
-  title: "BodhAI - Advanced AI Learning Platform with 15-Key Gemini Integration",
-  description: "Experience the future of education with BodhAI's unified AI platform. Advanced 15-key Gemini integration, personalized learning, intelligent assessments, and comprehensive analytics.",
+  title: "BodhAI - Advanced AI Learning Platform",
+  description: "Experience the future of education with BodhAI's unified AI platform. Personalized learning, intelligent assessments, and comprehensive analytics.",
 };
 
 export default function RootLayout({ children }) {
