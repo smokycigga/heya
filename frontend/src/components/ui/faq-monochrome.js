@@ -121,8 +121,8 @@ function FAQ1() {
         background: rgba(12, 12, 12, 0.42);
         color: rgba(248, 250, 252, 0.92);
         text-transform: uppercase;
-        letter-spacing: 0.35em;
-        font-size: 0.65rem;
+        letter-spacing: 0.2em;
+        font-size: 0.6rem;
         width: 100%;
         max-width: 24rem;
         margin: 0 auto;
@@ -132,6 +132,14 @@ function FAQ1() {
         filter: blur(8px);
         transition: opacity 720ms ease, transform 720ms ease, filter 720ms ease;
         isolation: isolate;
+      }
+      @media (min-width: 640px) {
+        .faq1-intro {
+          letter-spacing: 0.35em;
+          font-size: 0.65rem;
+          gap: 0.85rem;
+          padding: 0.85rem 1.4rem;
+        }
       }
       .faq1-intro--light {
         border-color: rgba(17, 17, 17, 0.12);
@@ -242,7 +250,7 @@ function FAQ1() {
     const target = event.currentTarget;
     target.style.removeProperty("--faq-x");
     target.style.removeProperty("--faq-y");
-  };  return (
+  }; return (
 
     <div className={`relative min-h-screen w-full overflow-hidden transition-colors duration-700 ${palette.surface}`}>
       <div className="absolute inset-0 z-0" style={{ background: palette.aurora }} />
@@ -252,23 +260,21 @@ function FAQ1() {
       />
 
       <section
-        className={`relative z-10 mx-auto flex max-w-4xl flex-col gap-12 px-6 py-24 lg:max-w-5xl lg:px-12 ${
-          hasEntered ? "faq1-fade--ready" : "faq1-fade"
-        }`}
+        className={`relative z-10 mx-auto flex max-w-4xl flex-col gap-12 px-6 py-24 lg:max-w-5xl lg:px-12 ${hasEntered ? "faq1-fade--ready" : "faq1-fade"
+          }`}
       >
         <div
-          className={`faq1-intro ${introReady ? "faq1-intro--active" : ""} ${
-            theme === "light" ? "faq1-intro--light" : "faq1-intro--dark"
-          }`}
+          className={`faq1-intro ${introReady ? "faq1-intro--active" : ""} ${theme === "light" ? "faq1-intro--light" : "faq1-intro--dark"
+            }`}
           style={{
             borderColor: theme === "light" ? "rgba(34, 197, 94, 0.3)" : "rgba(34, 197, 94, 0.2)",
             backgroundColor: theme === "light" ? "rgba(34, 197, 94, 0.05)" : "rgba(34, 197, 94, 0.1)",
             color: theme === "light" ? "rgb(21, 128, 61)" : "rgb(134, 239, 172)"
           }}
         >
-          <span className="relative z-10 font-semibold tracking-[0.4em]">Frequently Asked</span>
+          <span className="relative z-10 font-semibold tracking-[0.2em] sm:tracking-[0.4em]">Frequently Asked</span>
           <span className="flex-1 h-px bg-green-500 opacity-40"></span>
-          <span className="relative z-10 font-semibold tracking-[0.4em]">Questions</span>
+          <span className="relative z-10 font-semibold tracking-[0.2em] sm:tracking-[0.4em]">Questions</span>
         </div>
 
         <header className="flex flex-col gap-8">
@@ -297,9 +303,8 @@ function FAQ1() {
                 onMouseLeave={clearCardGlow}
               >
                 <div
-                  className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${
-                    open ? "opacity-100" : "opacity-0 group-hover:opacity-100"
-                  }`}
+                  className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${open ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+                    }`}
                   style={{
                     background: `radial-gradient(240px circle at var(--faq-x, 50%) var(--faq-y, 50%), rgba(34, 197, 94, 0.15), transparent 70%)`,
                   }}
@@ -312,20 +317,18 @@ function FAQ1() {
                   aria-expanded={open}
                   onClick={() => toggleQuestion(index)}
                   style={{ "--faq-outline": theme === "dark" ? "rgba(255,255,255,0.35)" : "rgba(17,17,17,0.25)" }}
-                  className="relative flex w-full items-start gap-6 px-8 py-7 text-left transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--faq-outline)]"
+                  className="relative flex w-full items-start gap-4 sm:gap-6 px-5 sm:px-8 py-6 sm:py-7 text-left transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--faq-outline)]"
                 >
                   <span
-                    className={`relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-green-500/30 bg-green-500/5 transition-all duration-500 group-hover:scale-105 group-hover:border-green-500/50`}
+                    className={`relative flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-full border border-green-500/30 bg-green-500/5 transition-all duration-500 group-hover:scale-105 group-hover:border-green-500/50`}
                   >
                     <span
-                      className={`pointer-events-none absolute inset-0 rounded-full border border-green-500/20 opacity-30 ${
-                        open ? "animate-ping" : ""
-                      }`}
+                      className={`pointer-events-none absolute inset-0 rounded-full border border-green-500/20 opacity-30 ${open ? "animate-ping" : ""
+                        }`}
                     />
                     <svg
-                      className={`relative h-5 w-5 transition-transform duration-500 text-green-600 dark:text-green-400 ${
-                        open ? "rotate-45" : ""
-                      }`}
+                      className={`relative h-5 w-5 transition-transform duration-500 text-green-600 dark:text-green-400 ${open ? "rotate-45" : ""
+                        }`}
                       viewBox="0 0 24 24"
                       fill="none"
                       xmlns="http://www.w3.org/2000/svg"
@@ -353,9 +356,8 @@ function FAQ1() {
                       id={panelId}
                       role="region"
                       aria-labelledby={buttonId}
-                      className={`overflow-hidden text-sm leading-relaxed transition-[max-height] duration-500 ease-out ${
-                        open ? "max-h-64" : "max-h-0"
-                      } ${palette.muted}`}
+                      className={`overflow-hidden text-sm leading-relaxed transition-[max-height] duration-500 ease-out ${open ? "max-h-64" : "max-h-0"
+                        } ${palette.muted}`}
                     >
                       <p className="pr-2">{item.answer}</p>
                     </div>
@@ -365,8 +367,8 @@ function FAQ1() {
             );
           })}
         </ul>
-      </section>
-    </div>
+      </section >
+    </div >
   );
 }
 

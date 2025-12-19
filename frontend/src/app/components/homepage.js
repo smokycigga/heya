@@ -114,7 +114,7 @@ export default function Homepage() {
               <span className="h-1 w-8 sm:w-12 rounded-full bg-green-500/40" />
               <span className="text-xs sm:text-xs">Our Mission</span>
             </div>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-semibold leading-tight mb-4 sm:mb-6 px-2">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-semibold leading-tight mb-4 sm:mb-6 px-2">
               Making education free for every deserving kid.
             </h2>
             <p className="text-neutral-600 dark:text-neutral-400 text-base sm:text-lg max-w-2xl mx-auto px-4">
@@ -124,38 +124,38 @@ export default function Homepage() {
 
           <div className="flex justify-center max-w-4xl mx-auto">
             {/* Mission Card */}
-            <div className="monochrome-card relative rounded-2xl sm:rounded-3xl border border-green-500/40 bg-white dark:bg-white/10 p-8 sm:p-12 backdrop-blur-sm w-full max-w-lg">
+            <div className="monochrome-card relative rounded-2xl sm:rounded-3xl border border-green-500/40 bg-white dark:bg-white/10 p-6 sm:p-12 backdrop-blur-sm w-full max-w-lg">
               <div className="absolute -top-2 sm:-top-3 left-1/2 transform -translate-x-1/2">
                 <div className="bg-green-500 text-white px-3 sm:px-4 py-1 rounded-full text-xs font-medium uppercase tracking-[0.2em]">
                   Free Access
                 </div>
               </div>
 
-              <div className="mb-8 sm:mb-10 mt-2 sm:mt-0 text-center">
-                <div className="text-xs uppercase tracking-[0.3em] text-neutral-600 dark:text-white/60 mb-4 sm:mb-6">Education for All</div>
-                <div className="text-5xl sm:text-6xl font-bold mb-4 text-green-500">FREE</div>
-                <div className="text-neutral-600 dark:text-white/60 text-base sm:text-lg">for deserving students</div>
+              <div className="mb-6 sm:mb-10 mt-2 sm:mt-0 text-center">
+                <div className="text-[10px] sm:text-xs uppercase tracking-[0.3em] text-neutral-600 dark:text-white/60 mb-3 sm:mb-6">Education for All</div>
+                <div className="text-4xl sm:text-6xl font-bold mb-3 text-green-500">FREE</div>
+                <div className="text-neutral-600 dark:text-white/60 text-sm sm:text-lg">for deserving students</div>
               </div>
 
               <ul className="space-y-4 sm:space-y-5 mb-8 sm:mb-10">
-                <li className="flex items-center gap-4 text-sm sm:text-base">
-                  <div className="w-2 h-2 rounded-full bg-green-500 flex-shrink-0"></div>
+                <li className="flex items-start gap-3 sm:gap-4 text-sm sm:text-base">
+                  <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-green-500 flex-shrink-0 mt-2"></div>
                   <span>Personalized AI tutoring and mock tests</span>
                 </li>
-                <li className="flex items-center gap-4 text-sm sm:text-base">
-                  <div className="w-2 h-2 rounded-full bg-green-500 flex-shrink-0"></div>
+                <li className="flex items-start gap-3 sm:gap-4 text-sm sm:text-base">
+                  <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-green-500 flex-shrink-0 mt-2"></div>
                   <span>Unlimited personalized tests and analytics</span>
                 </li>
-                <li className="flex items-center gap-4 text-sm sm:text-base">
-                  <div className="w-2 h-2 rounded-full bg-green-500 flex-shrink-0"></div>
+                <li className="flex items-start gap-3 sm:gap-4 text-sm sm:text-base">
+                  <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-green-500 flex-shrink-0 mt-2"></div>
                   <span>Smart study planner and progress tracking</span>
                 </li>
-                <li className="flex items-center gap-4 text-sm sm:text-base">
-                  <div className="w-2 h-2 rounded-full bg-green-500 flex-shrink-0"></div>
+                <li className="flex items-start gap-3 sm:gap-4 text-sm sm:text-base">
+                  <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-green-500 flex-shrink-0 mt-2"></div>
                   <span>Priority support and guidance</span>
                 </li>
-                <li className="flex items-center gap-4 text-sm sm:text-base">
-                  <div className="w-2 h-2 rounded-full bg-green-500 flex-shrink-0"></div>
+                <li className="flex items-start gap-3 sm:gap-4 text-sm sm:text-base">
+                  <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-green-500 flex-shrink-0 mt-2"></div>
                   <span>No hidden costs, completely free forever</span>
                 </li>
               </ul>
@@ -204,7 +204,7 @@ export default function Homepage() {
             <span className="text-xs">Ready to start</span>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-semibold leading-tight mb-4 sm:mb-6 px-2">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-semibold leading-tight mb-4 sm:mb-6 px-2">
             Transform your exam preparation journey today.
           </h2>
 

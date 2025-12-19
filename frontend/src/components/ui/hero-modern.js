@@ -333,11 +333,11 @@ function HeroOrbitDeck({ onSignup, onLogin }) {
             </div>
 
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-6">
-              <div className={`flex divide-x divide-green-500/20 overflow-hidden rounded-full border border-green-500/30 bg-green-500/5 text-sm uppercase tracking-[0.25em] w-fit`}>
+              <div className={`grid grid-cols-3 divide-x divide-green-500/20 overflow-hidden rounded-full border border-green-500/30 bg-green-500/5 text-sm uppercase tracking-[0.25em] w-full sm:w-fit`}>
                 {metrics.map((metric) => (
-                  <div key={metric.label} className="flex flex-col px-6 py-4 text-center min-w-[100px]">
-                    <span className={`text-xs whitespace-nowrap ${palette.subtle}`}>{metric.label}</span>
-                    <span className="text-xl font-semibold tracking-tight leading-tight text-green-700 dark:text-green-300">{metric.value}</span>
+                  <div key={metric.label} className="flex flex-col px-3 sm:px-6 py-3 sm:py-4 text-center min-w-[80px] sm:min-w-[100px]">
+                    <span className={`text-[10px] sm:text-xs whitespace-nowrap ${palette.subtle}`}>{metric.label}</span>
+                    <span className="text-lg sm:text-xl font-semibold tracking-tight leading-tight text-green-700 dark:text-green-300">{metric.value}</span>
                   </div>
                 ))}
               </div>
@@ -435,7 +435,7 @@ function HeroOrbitDeck({ onSignup, onLogin }) {
           </div>
 
           <figure className="order-1 overflow-hidden rounded-[32px] border transition xl:order-2" style={{ position: "relative" }}>
-            <div className="relative w-full pb-[140%] sm:pb-[110%] lg:pb-[85%]">
+            <div className="relative w-full pb-[100%] sm:pb-[110%] lg:pb-[85%]">
               <img
                 src={showcaseImage.src}
                 alt={showcaseImage.alt}

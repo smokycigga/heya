@@ -477,7 +477,7 @@ function FlowCard({ flow, palette, index, visible }) {
   return (
     <article
       ref={cardRef}
-      className={`bento3-card group relative overflow-hidden rounded-[28px] border ${palette.cardBorder} ${palette.card} p-6 transition-all duration-500 hover:border-green-500/30 hover:shadow-[0_14px_40px_rgba(34,197,94,0.25)] flex flex-col min-h-[400px]`}
+      className={`bento3-card group relative overflow-hidden rounded-[28px] border ${palette.cardBorder} ${palette.card} p-5 sm:p-6 transition-all duration-500 hover:border-green-500/30 hover:shadow-[0_14px_40px_rgba(34,197,94,0.25)] flex flex-col min-h-[350px] sm:min-h-[400px]`}
       data-visible={visible}
       style={{ "--bento3-delay": `${index * 90}ms` }}
       onMouseMove={setGlow}
