@@ -126,7 +126,10 @@ import os
 GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "YOUR_GOOGLE_CLIENT_ID")
 GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "YOUR_GOOGLE_CLIENT_SECRET")
 # Use environment variable or construct from backend URL
-BACKEND_URL = os.getenv("BACKEND_URL", "http://localhost:8000")
+# Use environment variable or construct from backend URL
+is_dev = os.getenv("DEV_MODE", "false").lower() == "true"
+default_backend_url = "http://localhost:8000" if is_dev else "https://backend.bodhai.study"
+BACKEND_URL = os.getenv("BACKEND_URL", default_backend_url)
 GOOGLE_REDIRECT_URI = os.getenv("GOOGLE_REDIRECT_URI", f"{BACKEND_URL}/auth/google/callback")
 
 @app.get("/auth/google/login")
