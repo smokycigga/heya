@@ -7,10 +7,10 @@
 export const API_BASE_URL =
   (typeof window !== "undefined" && window.location.hostname === "localhost")
     ? (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000")
-    : "https://backend.bodhai.study";
+    : "/api-proxy";
 
-// Production backend URL
-export const PRODUCTION_API_URL = "https://backend.bodhai.study";
+// Production backend URL via Proxy
+export const PRODUCTION_API_URL = "/api-proxy";
 
 // Check if we're in production
 export const isProduction =
